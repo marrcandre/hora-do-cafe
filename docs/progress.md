@@ -1,0 +1,28 @@
+# Registro de Progresso — Hora do Café v0.1.0
+
+## Status Geral
+
+| Etapa / Tarefa | Status | Observações |
+| :--- | :--- | :--- |
+| Etapa 0 — Análise e Planejamento | Concluída | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura |
+| T1 — Fundação, qualidade e docs | Pendente | — |
+| T2 — Domínio puro (100% cobertura) | Pendente | — |
+| T3 — Serviços, persistência e stores | Pendente | — |
+| T4 — Interface principal C+B | Pendente | — |
+| T5 — Configurações e Sobre | Aguardando homologação de T4 | — |
+| T6 — Identidade, PWA, offline e SEO/OG | Aguardando homologação de T4 | — |
+| T7 — E2E, auditoria e QA mobile | Aguardando T5–T6 | — |
+| T8 — Homologação final | Pendente | — |
+| T9 — Release v0.1.0 | Pendente de autorização | — |
+
+---
+
+## Diário de Execução
+
+### 2026-12-10 — Etapa 0 e Baseline
+- **Referências inspecionadas (somente leitura):**
+  - `hora-de-lavar` (`https://github.com/marrcandre/hora-de-lavar`, commit `1614b6b`): confirmados autoria (`Marco André Mendes`), licença `MIT`, links (`github.com/marrcandre`, `linkedin.com/in/marrcandre/`, `marcoandre@gmail.com`), padrão da tela `Sobre`, dados Pix (`marcoandre@gmail.com`, `MARCO ANDRE MENDES`, `JOINVILLE`), configuração Workbox (`registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false`), headers `vercel.json` e estilo ESLint/Prettier.
+  - `julib` (`https://github.com/marrcandre/julib`, commit `dd15d8a`): confirmada organização geral de governança e releases.
+- **Ambiente local verificado:** `git 2.56.1`, `node v26.13.1`, `npm 12.2.2`, `/usr/bin/firefox` no PATH (sem Chrome/Playwright global instalado).
+- **Decisões registradas:** Opção A para presets personalizados; precedência de restaurar últimos valores com preservação de timers/cronômetros ativos; coordenação multi-aba para evitar alarmes duplicados; escopo enxuto sem features futuras.
+- **Próximo passo:** Commit de baseline em `main`, criação da branch `feat/v0.1.0-mvp` e início da tarefa T1.
