@@ -104,6 +104,8 @@ export function createAppStore(deps: AppDependencies = {}) {
     const audioBlocked = ref<boolean>(false);
     const isAlarmLeader = ref<boolean>(false);
     let lastLeaseRenewalMs = 0;
+    let lastStoppedAlarmStartedAtMs: number | null | undefined;
+    let alarmOutputGeneration = 0;
     let started = false;
 
     function buildSnapshot(): SessionSnapshot {
@@ -122,7 +124,7 @@ export function createAppStore(deps: AppDependencies = {}) {
     function persistAndNotify(): void {
       const ok = saveSessionSnapshot(buildSnapshot(), storage);
       storageAvailable.value = ok;
-      tabSyncService.broadcastStateUpdated();
+      tabSyncService.broadcastStateUpdated(buildSnapshot());
     }
 
     const liveCalcInputs = computed<CalcInputs>(() => ({
@@ -180,6 +182,7 @@ export function createAppStore(deps: AppDependencies = {}) {
     );
 
     async function syncAlarmOutputs(): Promise<void> {
+      const generation = ++alarmOutputGeneration;
       if (timer.value.status !== "alarm") {
         isAlarmLeader.value = false;
         audioBlocked.value = false;
@@ -189,7 +192,21 @@ export function createAppStore(deps: AppDependencies = {}) {
         return;
       }
 
-      const leader = tabSyncService.tryAcquireOrRenewAlarmLease(timer.value.alarmStartedAtMs);
+      const alarmStartedAtMs = timer.value.alarmStartedAtMs;
+      const leader = await tabSyncService.tryAcquireOrRenewAlarmLease(alarmStartedAtMs);
+      if (
+        !started ||
+        timer.value.status !== "alarm" ||
+        timer.value.alarmStartedAtMs !== alarmStartedAtMs
+      ) {
+        isAlarmLeader.value = false;
+        audioBlocked.value = false;
+        audioService.stopAlarm();
+        vibrationService.stopVibration();
+        tabSyncService.releaseAlarmLease();
+        return;
+      }
+      if (generation !== alarmOutputGeneration) return;
       isAlarmLeader.value = leader;
       lastLeaseRenewalMs = now();
 
@@ -201,11 +218,29 @@ export function createAppStore(deps: AppDependencies = {}) {
 
       if (settings.value.soundEnabled) {
         const res = await audioService.startAlarm();
+        if (
+          !started ||
+          timer.value.status !== "alarm" ||
+          timer.value.alarmStartedAtMs !== alarmStartedAtMs ||
+          (generation !== alarmOutputGeneration && !settings.value.soundEnabled)
+        ) {
+          audioService.stopAlarm();
+          vibrationService.stopVibration();
+          audioBlocked.value = false;
+          isAlarmLeader.value = false;
+          if (!started || timer.value.status !== "alarm") {
+            tabSyncService.releaseAlarmLease();
+          }
+          return;
+        }
+        if (generation !== alarmOutputGeneration) return;
         audioBlocked.value = res.blocked;
       } else {
         audioService.stopAlarm();
         audioBlocked.value = false;
       }
+
+      if (generation !== alarmOutputGeneration) return;
 
       if (settings.value.vibrationEnabled) {
         vibrationService.startAlarmVibration();
@@ -223,7 +258,15 @@ export function createAppStore(deps: AppDependencies = {}) {
       clockTickNowMs.value = currentMs;
 
       const prevTimerStatus = timer.value.status;
-      const nextTimer = reconcileTimer(timer.value, currentMs);
+      let nextTimer = reconcileTimer(timer.value, currentMs);
+      if (
+        nextTimer.status === "alarm" &&
+        lastStoppedAlarmStartedAtMs !== undefined &&
+        (lastStoppedAlarmStartedAtMs === null ||
+          lastStoppedAlarmStartedAtMs === nextTimer.alarmStartedAtMs)
+      ) {
+        nextTimer = stopTimerAlarm(nextTimer);
+      }
       timer.value = nextTimer;
 
       if (stopwatch.value.status === "running") {
@@ -240,26 +283,30 @@ export function createAppStore(deps: AppDependencies = {}) {
       syncWakeLock();
     }
 
-    function reloadFromStorage(): void {
+    function reloadFromStorage(peerSnapshot?: SessionSnapshot): void {
       const loaded = loadSessionSnapshot(storage);
-      settings.value = { ...loaded.snapshot.settings };
-      calcMode.value = loaded.snapshot.calcMode;
-      calcInputs.value = { ...loaded.snapshot.calcInputs };
-      customInputs.value = { ...loaded.snapshot.customInputs };
+      const snapshot =
+        loaded.storageAvailable || !peerSnapshot ? loaded.snapshot : peerSnapshot;
+      storageAvailable.value = loaded.storageAvailable;
+      migratedFromLegacy.value = loaded.migratedFromLegacy;
+      settings.value = { ...snapshot.settings };
+      calcMode.value = snapshot.calcMode;
+      calcInputs.value = { ...snapshot.calcInputs };
+      customInputs.value = { ...snapshot.customInputs };
       rawInputs.value = {
-        water: String(loaded.snapshot.calcInputs.water),
-        coffee: String(loaded.snapshot.calcInputs.coffee),
-        ratio: String(loaded.snapshot.calcInputs.ratio),
+        water: String(snapshot.calcInputs.water),
+        coffee: String(snapshot.calcInputs.coffee),
+        ratio: String(snapshot.calcInputs.ratio),
       };
       customOpen.value = {
-        water: !isPresetValue(WATER_PRESETS, loaded.snapshot.calcInputs.water),
-        coffee: !isPresetValue(COFFEE_PRESETS, loaded.snapshot.calcInputs.coffee),
-        ratio: !isPresetValue(RATIO_PRESETS, loaded.snapshot.calcInputs.ratio),
+        water: !isPresetValue(WATER_PRESETS, snapshot.calcInputs.water),
+        coffee: !isPresetValue(COFFEE_PRESETS, snapshot.calcInputs.coffee),
+        ratio: !isPresetValue(RATIO_PRESETS, snapshot.calcInputs.ratio),
       };
-      timerSelection.value = { ...loaded.snapshot.timerSelection };
-      timer.value = { ...loaded.snapshot.timer };
-      stopwatch.value = { ...loaded.snapshot.stopwatch };
-      activeTimeTab.value = loaded.snapshot.activeTimeTab;
+      timerSelection.value = { ...snapshot.timerSelection };
+      timer.value = { ...snapshot.timer };
+      stopwatch.value = { ...snapshot.stopwatch };
+      activeTimeTab.value = snapshot.activeTimeTab;
       reconcileNow();
       void syncAlarmOutputs();
     }
@@ -269,10 +316,32 @@ export function createAppStore(deps: AppDependencies = {}) {
       started = true;
       tabSyncService.start({
         onRemoteStateChanged: reloadFromStorage,
-        onRemoteAlarmStopped: () => {
+        onRemoteAlarmStopped: (alarmStartedAtMs) => {
+          alarmOutputGeneration += 1;
           audioService.stopAlarm();
           vibrationService.stopVibration();
-          reloadFromStorage();
+          audioBlocked.value = false;
+          isAlarmLeader.value = false;
+          const localAlarmId =
+            timer.value.status === "alarm"
+              ? timer.value.alarmStartedAtMs
+              : timer.value.status === "running"
+                ? timer.value.deadlineMs
+                : null;
+          if (alarmStartedAtMs === null || localAlarmId === alarmStartedAtMs) {
+            lastStoppedAlarmStartedAtMs = alarmStartedAtMs;
+            if (timer.value.status === "alarm") {
+              timer.value = stopTimerAlarm(timer.value);
+            }
+            if (!storageAvailable.value) {
+              tabSyncService.releaseAlarmLease();
+            }
+          }
+          if (storageAvailable.value) {
+            reloadFromStorage();
+          } else {
+            syncWakeLock();
+          }
         },
         onLeaseReleased: () => {
           if (timer.value.status === "alarm") {
@@ -289,6 +358,7 @@ export function createAppStore(deps: AppDependencies = {}) {
     function stop(): void {
       if (!started) return;
       started = false;
+      alarmOutputGeneration += 1;
       tabSyncService.stop();
       audioService.stopAlarm();
       vibrationService.stopVibration();
@@ -408,6 +478,7 @@ export function createAppStore(deps: AppDependencies = {}) {
 
     function resetCurrentTimer(): void {
       if (timer.value.status === "alarm") return;
+      lastStoppedAlarmStartedAtMs = undefined;
       timer.value = resetTimer(timer.value);
       persistAndNotify();
       syncWakeLock();
@@ -415,13 +486,16 @@ export function createAppStore(deps: AppDependencies = {}) {
 
     function stopAlarm(): void {
       if (timer.value.status !== "alarm") return;
+      alarmOutputGeneration += 1;
+      const alarmStartedAtMs = timer.value.alarmStartedAtMs;
+      lastStoppedAlarmStartedAtMs = alarmStartedAtMs;
       timer.value = stopTimerAlarm(timer.value);
       audioService.stopAlarm();
       vibrationService.stopVibration();
       audioBlocked.value = false;
       isAlarmLeader.value = false;
-      saveSessionSnapshot(buildSnapshot(), storage);
-      tabSyncService.broadcastAlarmStopped();
+      storageAvailable.value = saveSessionSnapshot(buildSnapshot(), storage);
+      tabSyncService.broadcastAlarmStopped(alarmStartedAtMs);
       syncWakeLock();
     }
 
@@ -454,7 +528,8 @@ export function createAppStore(deps: AppDependencies = {}) {
     // Settings actions
     function toggleThemeQuick(): void {
       const current = settings.value.theme;
-      const next: ThemePreference = current === "dark" ? "light" : "dark";
+      const next: ThemePreference =
+        current === "light" ? "dark" : current === "dark" ? "system" : "light";
       settings.value.theme = next;
       persistAndNotify();
     }

@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from "pinia";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "../../../src/domain/storageSchema";
 import { AudioService } from "../../../src/services/audioService";
 import type { StorageAdapter } from "../../../src/services/storageService";
@@ -18,6 +18,42 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageAdapt
 }
 
 describe("appStore", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the calculator usable when the browser blocks localStorage access", () => {
+    const blockedWindow = Object.defineProperty({}, "localStorage", {
+      get() {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      },
+    });
+    vi.stubGlobal("window", blockedWindow);
+    setActivePinia(createPinia());
+
+    const store = createAppStore()();
+    expect(store.storageAvailable).toBe(false);
+    store.setCalcMode("water");
+    expect(store.calcMode).toBe("water");
+  });
+
+  it("cycles theme preferences through light, dark, and system and persists them", () => {
+    setActivePinia(createPinia());
+    const storage = createMemoryStorage();
+    const store = createAppStore({ storage })();
+
+    expect(store.settings.theme).toBe("light");
+    store.toggleThemeQuick();
+    expect(store.settings.theme).toBe("dark");
+    store.toggleThemeQuick();
+    expect(store.settings.theme).toBe("system");
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}").snapshot.settings.theme).toBe(
+      "system",
+    );
+    store.toggleThemeQuick();
+    expect(store.settings.theme).toBe("light");
+  });
+
   it("hydrates from legacy horaCafe key and calculates accurately", () => {
     setActivePinia(createPinia());
     const storage = createMemoryStorage({
@@ -121,7 +157,7 @@ describe("appStore", () => {
     // Advance past timer completion -> triggers alarm and persists state transition
     currentMs += 21_000;
     store.reconcileNow();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(vibrateFn).toHaveBeenCalled());
     expect(store.timer.status).toBe("alarm");
     expect(startAlarmSpy).toHaveBeenCalledTimes(1);
     expect(vibrateFn).toHaveBeenCalled();
@@ -254,7 +290,7 @@ describe("appStore", () => {
     await storeA.toggleTimer();
     currentMs += 91_000;
     storeA.reconcileNow();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(storeA.isAlarmLeader).toBe(true));
 
     // Tab A holds alarm leader; Tab B shows alarm status without playing duplicate sound
     expect(storeA.timer.status).toBe("alarm");
@@ -269,10 +305,9 @@ describe("appStore", () => {
 
     // Tab A closes (stop releases lease) -> Tab B takes over leadership
     storeA.stop();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(startAlarmB).toHaveBeenCalledTimes(1));
     expect(storeB.isAlarmLeader).toBe(true);
-    expect(startAlarmB).toHaveBeenCalledTimes(1);
-    expect(storeB.audioBlocked).toBe(true);
+    await vi.waitFor(() => expect(storeB.audioBlocked).toBe(true));
 
     // Retry audio after gesture on Tab B
     startAlarmB.mockResolvedValueOnce({ playing: true, blocked: false });
@@ -288,5 +323,199 @@ describe("appStore", () => {
     expect(storeB.timer.status).toBe("completed");
     expect(stopAlarmA).toHaveBeenCalled();
     storeB.stop();
+  });
+
+  it("keeps local state when persistence is unavailable and propagates alarm stops in memory", async () => {
+    let currentMs = 1_000;
+    const listeners: Array<(event: MessageEvent) => void> = [];
+    const channelFactory = () => {
+      const channel = {
+        onmessage: null as ((event: MessageEvent) => void) | null,
+        postMessage: (data: unknown) => {
+          for (const listener of listeners) listener({ data } as MessageEvent);
+        },
+        close: vi.fn(),
+      };
+      listeners.push((event) => channel.onmessage?.(event));
+      return channel as unknown as BroadcastChannel;
+    };
+    const createTabStore = (tabId: string) => {
+      setActivePinia(createPinia());
+      return createAppStore({
+        now: () => currentMs,
+        storage: null,
+        audioService: new AudioService(() => null),
+        vibrationService: new VibrationService(null),
+        wakeLockService: new WakeLockService(
+          () => null,
+          () => true,
+        ),
+        tabSyncService: new TabSyncService({
+          tabId,
+          storage: null,
+          now: () => currentMs,
+          channelFactory,
+        }),
+      })();
+    };
+
+    const tabA = createTabStore("tab-a");
+    const tabB = createTabStore("tab-b");
+    tabA.start();
+    tabB.start();
+
+    tabA.setCalcMode("water");
+    expect(tabB.calcMode).toBe("water");
+
+    tabA.selectTimerPreset("30");
+    await tabA.toggleTimer();
+    expect(tabB.timer.status).toBe("running");
+    currentMs += 31_000;
+    tabA.reconcileNow();
+    await vi.waitFor(() => expect(tabA.isAlarmLeader).toBe(true));
+
+    expect(tabA.timer.status).toBe("alarm");
+    expect(tabB.timer.status).toBe("alarm");
+    expect(tabB.isAlarmLeader).toBe(false);
+    tabA.stopAlarm();
+    tabB.reconcileNow();
+
+    expect(tabA.timer.status).toBe("completed");
+    expect(tabB.timer.status).toBe("completed");
+
+    tabA.stop();
+    tabB.stop();
+  });
+
+  it("converges simultaneous in-memory edits across tabs in a deterministic order", () => {
+    const pendingMessages: unknown[] = [];
+    const listeners: Array<(event: MessageEvent) => void> = [];
+    const channelFactory = () => {
+      const channel = {
+        onmessage: null as ((event: MessageEvent) => void) | null,
+        postMessage: (data: unknown) => pendingMessages.push(data),
+        close: vi.fn(),
+      };
+      listeners.push((event) => channel.onmessage?.(event));
+      return channel as unknown as BroadcastChannel;
+    };
+    const createTabStore = (tabId: string) => {
+      setActivePinia(createPinia());
+      return createAppStore({
+        storage: null,
+        tabSyncService: new TabSyncService({
+          tabId,
+          storage: null,
+          lockManager: null,
+          channelFactory,
+          now: () => 10_000,
+        }),
+      })();
+    };
+    const tabA = createTabStore("tab-a");
+    const tabB = createTabStore("tab-b");
+    tabA.start();
+    tabB.start();
+
+    tabA.setCalcMode("water");
+    tabB.setCalcMode("ratio");
+    for (const data of pendingMessages.splice(0).reverse()) {
+      for (const listener of listeners) listener({ data } as MessageEvent);
+    }
+
+    expect(tabA.calcMode).toBe("ratio");
+    expect(tabB.calcMode).toBe("ratio");
+    tabA.stop();
+    tabB.stop();
+  });
+
+  it("releases alarm leadership after a remote stop when storage is unavailable", async () => {
+    let currentMs = 1_000;
+    const listeners: Array<(event: MessageEvent) => void> = [];
+    const channelFactory = () => {
+      const channel = {
+        onmessage: null as ((event: MessageEvent) => void) | null,
+        postMessage: (data: unknown) => {
+          for (const listener of listeners) listener({ data } as MessageEvent);
+        },
+        close: vi.fn(),
+      };
+      listeners.push((event) => channel.onmessage?.(event));
+      return channel as unknown as BroadcastChannel;
+    };
+    const tabSync = new TabSyncService({
+      tabId: "tab-local",
+      storage: null,
+      lockManager: null,
+      channelFactory,
+      now: () => currentMs,
+    });
+    const releaseSpy = vi.spyOn(tabSync, "releaseAlarmLease");
+    setActivePinia(createPinia());
+    const store = createAppStore({
+      now: () => currentMs,
+      storage: null,
+      audioService: new AudioService(() => null),
+      vibrationService: new VibrationService(null),
+      wakeLockService: new WakeLockService(
+        () => null,
+        () => true,
+      ),
+      tabSyncService: tabSync,
+    })();
+    const remoteTab = new TabSyncService({
+      tabId: "tab-remote",
+      storage: null,
+      lockManager: null,
+      channelFactory,
+      now: () => currentMs,
+    });
+    store.start();
+    store.selectTimerPreset("30");
+    await store.toggleTimer();
+    currentMs += 31_000;
+    store.reconcileNow();
+    await vi.waitFor(() => expect(store.isAlarmLeader).toBe(true));
+
+    remoteTab.broadcastAlarmStopped(store.timer.alarmStartedAtMs);
+
+    expect(store.timer.status).toBe("completed");
+    expect(releaseSpy).toHaveBeenCalled();
+    store.stop();
+    remoteTab.stop();
+  });
+
+  it("does not restart alarm output when the store stops during leader acquisition", async () => {
+    setActivePinia(createPinia());
+    let currentMs = 1_000;
+    let resolveLeadership: ((leader: boolean) => void) | undefined;
+    const leadership = new Promise<boolean>((resolve) => {
+      resolveLeadership = resolve;
+    });
+    const audio = new AudioService(() => null);
+    const startAlarm = vi
+      .spyOn(audio, "startAlarm")
+      .mockResolvedValue({ playing: true, blocked: false });
+    const tabSync = new TabSyncService({ storage: createMemoryStorage() });
+    vi.spyOn(tabSync, "tryAcquireOrRenewAlarmLease").mockReturnValue(leadership);
+
+    const store = createAppStore({
+      now: () => currentMs,
+      storage: createMemoryStorage(),
+      audioService: audio,
+      tabSyncService: tabSync,
+    })();
+    store.start();
+    store.selectTimerPreset("30");
+    await store.toggleTimer();
+
+    currentMs += 31_000;
+    store.reconcileNow();
+    expect(store.timer.status).toBe("alarm");
+    store.stop();
+    resolveLeadership?.(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(startAlarm).not.toHaveBeenCalled();
   });
 });

@@ -93,4 +93,88 @@ describe("WakeLockService", () => {
     expect(failing.isActive()).toBe(false);
     await failing.release();
   });
+
+  it("releases a request that resolves after the keep-awake demand ends", async () => {
+    let resolveRequest: ((sentinel: WakeLockSentinelLike) => void) | undefined;
+    const sentinelRelease = vi.fn(async () => undefined);
+    const sentinel: WakeLockSentinelLike = {
+      release: sentinelRelease,
+      addEventListener: () => undefined,
+    };
+    const request = vi.fn(
+      () =>
+        new Promise<WakeLockSentinelLike>((resolve) => {
+          resolveRequest = resolve;
+        }),
+    );
+    const service = new WakeLockService(
+      () => ({ wakeLock: { request } }),
+      () => true,
+    );
+
+    const pendingRequest = service.sync(true);
+    expect(request).toHaveBeenCalledTimes(1);
+
+    await service.sync(false);
+    resolveRequest?.(sentinel);
+    await pendingRequest;
+
+    expect(sentinelRelease).toHaveBeenCalledOnce();
+    expect(service.isActive()).toBe(false);
+  });
+
+  it("releases stale requests after rapid demand and visibility changes", async () => {
+    let visible = true;
+    const resolvers: Array<(sentinel: WakeLockSentinelLike) => void> = [];
+    const releases = [vi.fn(async () => undefined), vi.fn(async () => undefined)];
+    const sentinels = releases.map((release): WakeLockSentinelLike => ({
+      release,
+      addEventListener: () => undefined,
+    }));
+    const service = new WakeLockService(
+      () => ({
+        wakeLock: {
+          request: () =>
+            new Promise<WakeLockSentinelLike>((resolve) => {
+              resolvers.push(resolve);
+            }),
+        },
+      }),
+      () => visible,
+    );
+
+    const firstRequest = service.sync(true);
+    await service.sync(false);
+    const secondRequest = service.sync(true);
+    resolvers[0]?.(sentinels[0]!);
+    await firstRequest;
+    expect(releases[0]).toHaveBeenCalledOnce();
+    expect(service.isActive()).toBe(false);
+
+    visible = false;
+    resolvers[1]?.(sentinels[1]!);
+    await secondRequest;
+    expect(releases[1]).toHaveBeenCalledOnce();
+    expect(service.isActive()).toBe(false);
+  });
+
+  it("backs off after a rejected request instead of retrying on every UI tick", async () => {
+    let nowMs = 0;
+    const request = vi.fn(async () => {
+      throw new Error("NotAllowedError");
+    });
+    const service = new WakeLockService(
+      () => ({ wakeLock: { request } }),
+      () => true,
+      () => nowMs,
+    );
+
+    await service.sync(true);
+    await service.sync(true);
+    expect(request).toHaveBeenCalledOnce();
+
+    nowMs = 5_000;
+    await service.sync(true);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
 });
