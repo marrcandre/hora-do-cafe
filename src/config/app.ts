@@ -5,6 +5,6 @@ export const appConfig = {
   slug: "hora-do-cafe",
   slogan: "Seu café, na medida certa.",
   version: packageJson.version,
-  repositoryUrl: null,
-  productionUrl: null,
+  repositoryUrl: "https://github.com/marrcandre/hora-do-cafe",
+  productionUrl: "https://hora-do-cafe-app.vercel.app",
 } as const;

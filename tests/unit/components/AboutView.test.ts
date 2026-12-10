@@ -13,7 +13,7 @@ describe("AboutView", () => {
     vi.unstubAllGlobals();
   });
 
-  it("generates the Pix QR locally and omits links to the unavailable app repository", async () => {
+  it("generates the Pix QR locally and shows confirmed app and repository links", async () => {
     const wrapper = mount(AboutView);
     await vi.waitFor(() => expect(wrapper.find("img.pix-qr").exists()).toBe(true));
 
@@ -21,19 +21,27 @@ describe("AboutView", () => {
     expect((wrapper.find("#pixKey").element as HTMLInputElement).value).toBe(
       "marcoandre@gmail.com",
     );
-    expect(wrapper.text()).toContain("O repositório público ainda não está disponível");
-    expect(wrapper.text()).toContain(
+    expect(wrapper.text()).not.toContain("O repositório público ainda não está disponível");
+    expect(wrapper.text()).not.toContain(
       "O endereço público desta aplicação ainda não está confirmado",
     );
     expect(wrapper.find('a[href="https://github.com/marrcandre/hora-do-cafe"]').exists()).toBe(
-      false,
+      true,
     );
+    expect(
+      wrapper.find('a[href="https://github.com/marrcandre/hora-do-cafe/releases"]').exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('a[href="https://github.com/marrcandre/hora-do-cafe/issues"]').exists(),
+    ).toBe(true);
     expect(wrapper.find('a[href="https://github.com/marrcandre/hora-de-lavar"]').exists()).toBe(
       false,
     );
     expect(wrapper.find('a[href="https://julib.vercel.app"]').exists()).toBe(true);
-    expect(wrapper.find("#shareApp").exists()).toBe(false);
-    expect(wrapper.find(".published-link").exists()).toBe(false);
+    expect(wrapper.find("#shareApp").exists()).toBe(true);
+    expect(wrapper.find(".published-link").attributes("href")).toBe(
+      "https://hora-do-cafe-app.vercel.app",
+    );
     wrapper.unmount();
   });
 
