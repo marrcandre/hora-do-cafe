@@ -129,6 +129,15 @@ describe("timer state machine", () => {
     expect(reconcileTimer(createInitialTimerState(), 1_000).status).toBe("idle");
   });
 
+  it("counts a forward wall-clock jump as elapsed time without guessing its cause", () => {
+    const started = startOrResumeTimer(createInitialTimerState(60_000), 100_000);
+    const after20Seconds = reconcileTimer(started, 120_000);
+    const afterForwardJump = reconcileTimer(after20Seconds, 160_000);
+
+    expect(afterForwardJump.status).toBe("alarm");
+    expect(afterForwardJump.alarmStartedAtMs).toBe(160_000);
+  });
+
   it("formats countdown and count-up clock strings accurately", () => {
     expect(formatClockText(240_000)).toBe("04:00");
     expect(formatClockText(239_001)).toBe("04:00");

@@ -56,4 +56,11 @@ describe("stopwatch state machine", () => {
     expect(reconciledBack.startedAtMs).toBe(50_000);
     expect(getStopwatchElapsedMs(reconciledBack, 55_000)).toBe(30_000);
   });
+
+  it("counts a forward wall-clock jump as elapsed time without guessing its cause", () => {
+    const started = startOrResumeStopwatch(createInitialStopwatchState(), 100_000);
+    const afterJump = reconcileStopwatch(started, 160_000);
+
+    expect(getStopwatchElapsedMs(afterJump, 160_000)).toBe(60_000);
+  });
 });
