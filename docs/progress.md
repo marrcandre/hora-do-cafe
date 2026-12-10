@@ -6,8 +6,8 @@
 | :------------------------------------- | :--------------------------- | :--------------------------------------------------------------------------------------------------- |
 | Etapa 0 — Análise e Planejamento       | Concluída                    | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura |
 | T1 — Fundação, qualidade e docs        | Concluída                    | Fundação criada, `@lucide/vue`, `npm run check` e `npm audit --omit=dev` aprovados                   |
-| T2 — Domínio puro (100% cobertura)     | Em andamento                 | —                                                                                                    |
-| T3 — Serviços, persistência e stores   | Pendente                     | —                                                                                                    |
+| T2 — Domínio puro (100% cobertura)     | Concluída                    | 6 módulos em `src/domain/`, 25 testes unitários, 100% statements/branches/functions/lines            |
+| T3 — Serviços, persistência e stores   | Em andamento                 | —                                                                                                    |
 | T4 — Interface principal C+B           | Pendente                     | —                                                                                                    |
 | T5 — Configurações e Sobre             | Aguardando homologação de T4 | —                                                                                                    |
 | T6 — Identidade, PWA, offline e SEO/OG | Aguardando homologação de T4 | —                                                                                                    |
@@ -41,3 +41,15 @@
   - `npm run check` (`lint`, `format:check`, `typecheck`, `test:coverage`, `build`): todos aprovados (`1 passed` em `tests/unit/smoke.test.ts`; build `dist/` gerado em `379ms`).
 - **Revisão técnica (passagem própria separada — limitação: sem agente revisor independente):** verificado que `AGENTS.md`, `PROMPT-INICIAL.md` e `docs/reference/hora-do-cafe-v9.html` não sofreram alterações em relação ao baseline (`5e9ac0d`), nenhum segredo foi incluído e todos os scripts obrigatórios funcionam.
 - **Próximo passo:** Executar T2 (domínio puro em `src/domain/` com 100% de cobertura).
+
+### 2026-12-10 — T2: Domínio puro e testes unitários (100% de cobertura)
+
+- **Arquivos criados:** `src/domain/presets.ts`, `src/domain/calculator.ts`, `src/domain/timer.ts`, `src/domain/stopwatch.ts`, `src/domain/settings.ts`, `src/domain/storageSchema.ts`, além dos testes `tests/unit/domain/calculator.test.ts`, `tests/unit/domain/timer.test.ts`, `tests/unit/domain/stopwatch.test.ts` e `tests/unit/domain/settingsAndStorage.test.ts`.
+- **Regras implementadas e testadas:**
+  - Fórmulas puras sem arredondamento intermediário, parsing pt-BR (vírgula/ponto), limites positivos finitos e presets idênticos ao protótipo v9.
+  - Máquinas de estado independentes para timer (`idle | running | paused | completed | alarm`) e cronômetro (`idle | running | paused`), cálculo por timestamps (`deadlineMs`, `startedAtMs`, `accumulatedMs`) e relógio injetável.
+  - Bloqueio de alteração de duração enquanto timer estiver `running`, `paused` ou `alarm`; preservação contra saltos negativos do relógio do sistema.
+  - Schema versionado (`horaDoCafe:v1`, versão 1), validação defensiva contra corrupção e migração da chave legada `horaCafe`.
+- **Evidências:** `npm run check` aprovado; `vitest run --coverage`: `5 passed (25 tests)` e **100% Statements / 100% Branches / 100% Functions / 100% Lines** em todo `src/domain/`.
+- **Revisão técnica (passagem própria separada — limitação: sem agente revisor independente):** verificado zero imports de DOM/Vue/storage em `src/domain/`, ausência de `any`, invariantes de relógio e cobertura integral sem testes artificiais.
+- **Próximo passo:** Executar T3 (serviços de infraestrutura, persistência, áudio/vibração/WakeLock, sincronização multi-aba e stores Pinia).
