@@ -56,3 +56,12 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 
 - Navegadores móveis e sistemas operacionais (Android/iOS) podem suspender scripts, Web Audio e Wake Lock quando o aplicativo é fechado ou colocado em segundo plano por períodos prolongados. Ao retornar ou recarregar, a aplicação reconcilia o tempo reconhecido pelo relógio do sistema e exibe o estado atualizado, mas não promete disparo sonoro garantido com o app fechado/suspenso.
 - Wake Lock é solicitado apenas quando uma contagem ativa precisa manter a tela ligada e a página está visível. Solicitações assíncronas antigas são liberadas ao perder a demanda; falhas são toleradas e têm espera de 5 segundos antes de uma nova tentativa.
+
+## 6. PWA, Atualizações e Cabeçalhos
+
+- `vite-plugin-pwa` usa Workbox `generateSW` com `registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false` e limpeza de caches obsoletos. O build atual pré-cacheia o HTML, JavaScript, CSS, manifest, favicon e ícones; após a primeira instalação completa, o app shell e esses recursos locais podem ser servidos offline.
+- A aplicação não usa CDN, fontes externas ou áudio externo. O QR Pix é gerado localmente e não depende de rede. A disponibilidade offline ainda depende de a primeira carga ter terminado e o navegador manter os caches.
+- Quando há nova versão, a interface só oferece atualização explícita depois que timer e cronômetro estiverem inativos. Timer em execução, pausado ou em alarme, e cronômetro em execução ou pausado bloqueiam a ação. A condição lê o estado da store, sincronizado entre abas pelos mecanismos descritos na seção 4; em modo degradado sem sincronização, outra aba não pode ser observada com garantia.
+- Fechar o aviso adia a atualização; não força `skipWaiting` nem recarrega a página. Se a pessoa fechar todas as abas, o ciclo normal do service worker pode ativar a versão aguardando quando não houver clientes antigos.
+- `vercel.json` define CSP sem `unsafe-inline`, proteção contra framing, MIME sniffing, política de referenciador e revalidação de `sw.js`/manifest. O CSP permite imagens `data:` para exibir o QR gerado localmente.
+- A imagem `public/og-image.png` tem 1200 × 630. O HTML inicial contém título, descrição, tipo, site e locale Open Graph e título/descrição Twitter. `og:url`, `og:image` absoluto, `twitter:image` e canonical não são emitidos até haver um domínio HTTPS confirmado; a URL atualmente candidata atende outro aplicativo.

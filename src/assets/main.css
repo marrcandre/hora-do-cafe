@@ -50,6 +50,56 @@ main.app-shell {
   gap: 10px;
 }
 
+.pwa-notice {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--display-bg);
+  color: var(--display-ink);
+  box-shadow: 0 8px 28px rgb(24 16 12 / 28%);
+}
+
+.pwa-notice p {
+  margin: 0;
+}
+
+.pwa-notice button {
+  grid-row: span 1;
+  min-width: 116px;
+  min-height: 44px;
+  border-color: var(--display-muted);
+}
+
+.pwa-notice-primary {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.pwa-notice-secondary {
+  background: transparent;
+  color: var(--display-ink);
+}
+
+@media (max-width: 380px) {
+  .pwa-notice {
+    grid-template-columns: 1fr;
+  }
+
+  .pwa-notice button {
+    width: 100%;
+  }
+}
+
 header.app-header {
   display: flex;
   align-items: center;

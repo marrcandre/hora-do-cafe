@@ -2,18 +2,18 @@
 
 ## Status Geral
 
-| Etapa / Tarefa                         | Status                      | Observações                                                                                                   |
-| :------------------------------------- | :-------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| Etapa 0 — Análise e Planejamento       | Concluída                   | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
-| T1 — Fundação, qualidade e docs        | Concluída                   | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
-| T2 — Domínio puro (100% cobertura)     | Concluída                   | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
-| T3 — Serviços, persistência e stores   | Concluída com correções     | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
-| T4 — Interface principal C+B           | Homologada manualmente      | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
-| T5 — Configurações e Sobre             | Concluída                   | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
-| T6 — Identidade, PWA, offline e SEO/OG | Em andamento                | Preparar três propostas para escolha; URL e repositório oficiais seguem sem confirmação                       |
-| T7 — E2E, auditoria e QA mobile        | Aguardando T6               | Revisão independente e validação ampla autorizadas                                                            |
-| T8 — Homologação final                 | Aguardando aprovação pós-T7 | Não iniciar sem autorização expressa                                                                          |
-| T9 — Release v0.1.0                    | Pendente de autorização     | Sem push, merge, tag, deploy ou publicação                                                                    |
+| Etapa / Tarefa                         | Status                          | Observações                                                                                                   |
+| :------------------------------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------ |
+| Etapa 0 — Análise e Planejamento       | Concluída                       | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
+| T1 — Fundação, qualidade e docs        | Concluída                       | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
+| T2 — Domínio puro (100% cobertura)     | Concluída                       | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
+| T3 — Serviços, persistência e stores   | Concluída com correções         | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
+| T4 — Interface principal C+B           | Homologada manualmente          | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
+| T5 — Configurações e Sobre             | Concluída                       | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
+| T6 — Identidade, PWA, offline e SEO/OG | Concluída com pendência externa | Opção C escolhida; canonical e URLs absolutas aguardam domínio HTTPS confirmado                               |
+| T7 — E2E, auditoria e QA mobile        | Em andamento                    | Validar offline/atualizações, acessibilidade e seis resoluções; revisão independente autorizada               |
+| T8 — Homologação final                 | Aguardando aprovação pós-T7     | Não iniciar sem autorização expressa                                                                          |
+| T9 — Release v0.1.0                    | Pendente de autorização         | Sem push, merge, tag, deploy ou publicação                                                                    |
 
 ---
 
@@ -36,6 +36,16 @@
 - **Validação final:** em Node `v24.24.0`/npm `11.21.1`, `npm ci`, `npm ls --depth=0`, `npm run check` e `npm run test:e2e` aprovados. Foram aprovados 77 testes unitários em 16 arquivos e 7 testes E2E; lint, formatação, typecheck e build também passaram. Cobertura: domínio 100% em statements/branches/functions/lines; serviços 90,45% / 84,54% / 94,31% / 91,62%; `appStore` 87,17% / 74,86% / 100% / 90,07%; global 91,50% / 87,76% / 97,17% / 92,97%.
 - **Auditoria e diff:** `npm audit --omit=dev` encontrou zero vulnerabilidades; a auditoria completa mantém 7 advisories moderados em dependências de desenvolvimento. As correções disponíveis exigem downgrade incompatível de `vite-plugin-pwa`; dependências não foram alteradas indiscriminadamente. `git diff --check` passou; capturas Playwright em `docs/qa/t5/screenshots/` revisadas e artefatos de T4 preservados.
 - **Evidências:** fluxo automatizado em `tests/e2e/t5.spec.ts`; capturas de Configurações e Sobre em `docs/qa/t5/screenshots/`. A T5 está concluída e commitada antes do início das mudanças da T6.
+
+### 2026-12-10 — T6: Identidade visual e PWA
+
+- **Escolha visual:** Marco comparou as três propostas e escolheu C — xícara clara com mostrador espresso integrado ao corpo. Quadro, arte selecionada e imagem OG estão preservados em `docs/qa/t6/identity/`; ícones finais em `public/icons/`, `public/apple-touch-icon.png`, `public/favicon.svg` e `public/og-image.png` (1200 × 630).
+- **PWA:** `vite-plugin-pwa` 2.0.0 com Workbox `generateSW`, prompt explícito, `skipWaiting:false`, `clientsClaim:false` e limpeza segura de caches obsoletos. O build gerou `dist/sw.js`, `dist/manifest.webmanifest`, runtime Workbox e 17 entradas de precache (1.293,23 KiB). Os recursos principais e ícones são locais.
+- **Proteção de atualização:** serviço guarda a aplicação de nova versão enquanto timer está executando/pausado/em alarme ou cronômetro executando/pausado. Ação é explícita; atualizações não usam `autoUpdate`. Cobertura unitária verifica bloqueio durante contagens e aplicação depois de inativas.
+- **Segurança:** `vercel.json` acrescenta CSP sem `unsafe-inline`, proteção contra framing e sniffing, política de referrer e revalidação para `sw.js` e manifest. Revisar cabeçalhos em implantação fica para a etapa autorizada de publicação.
+- **Metadados e pendência:** o HTML estático contém descrição, título, locale, site, tipo Open Graph e título/descrição Twitter. A imagem OG está pronta, mas canonical, `og:url`, `og:image` absoluta e `twitter:image` precisam de um host HTTPS confirmado. O domínio candidato verificado serve outro app e não foi usado.
+- **Validação T6:** `npm run check` sob Node `v24.24.0` passou; 86 testes unitários em 18 arquivos, cobertura do domínio segue 100% nas quatro dimensões e build Vite/Workbox gerou os artefatos PWA. `npm audit --omit=dev` encontrou zero vulnerabilidades.
+- **Próximo passo:** executar QA Playwright ampliado para seis viewports, offline, atualização, sincronização multi-aba e auditoria completa; produzir guia de QA manual Android/iOS e revisão independente antes do relatório final.
 
 ### 2026-12-10 — Etapa 0 e Baseline
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, toRef } from "vue";
+import { computed, inject, onMounted, onUnmounted, ref, toRef } from "vue";
 import { Coffee, Info, Monitor, Moon, MoreHorizontal, Settings, Sun } from "@lucide/vue";
 import CalculatorCard from "./components/CalculatorCard.vue";
 import ClockCard from "./components/ClockCard.vue";
+import PwaUpdateNotice from "./components/PwaUpdateNotice.vue";
 import { useTheme } from "./composables/useTheme";
 import { appConfig } from "./config/app";
 import { createInstallManager, type InstallTarget } from "./services/installService";
+import { createPwaUpdateManager, PWA_REGISTER_KEY } from "./services/pwaUpdateManager";
 import { useAppStore } from "./stores/appStore";
 import AboutView from "./views/AboutView.vue";
 import SettingsView from "./views/SettingsView.vue";
@@ -13,6 +15,11 @@ import SettingsView from "./views/SettingsView.vue";
 const store = useAppStore();
 const { effectiveTheme } = useTheme(toRef(() => store.settings.theme));
 const installManager = createInstallManager(window as unknown as InstallTarget);
+const registerPwa = inject(PWA_REGISTER_KEY, () => async () => {});
+const pwaUpdateManager = createPwaUpdateManager(registerPwa, () => ({
+  timer: store.timer.status,
+  stopwatch: store.stopwatch.status,
+}));
 const activeView = ref<"main" | "settings" | "about">("main");
 const aboutReturnView = ref<"main" | "settings">("main");
 
@@ -145,4 +152,6 @@ onUnmounted(() => {
     @open-about="openAbout('settings')"
   />
   <AboutView v-else @back="activeView = aboutReturnView" />
+
+  <PwaUpdateNotice :manager="pwaUpdateManager" />
 </template>

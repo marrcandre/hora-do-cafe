@@ -4,7 +4,7 @@
 
 Aplicação web mobile-first e local-first para cálculo de proporções de café e água, acompanhada de timer regressivo e cronômetro independentes.
 
-## Recursos implementados até T5
+## Recursos implementados até T6
 
 - **Calculadora de preparo:** modos Café, Água e Proporção com presets do protótipo e valores personalizados.
 - **Timer e cronômetro independentes:** cálculo baseado em timestamps, preservação ao alternar abas, recuperação após recarregamento e alarme contínuo com respeito às preferências de som/vibração e Wake Lock.
@@ -13,6 +13,8 @@ Aplicação web mobile-first e local-first para cálculo de proporções de caf�
 - **Configurações:** tema, proporção e duração padrão, restauração dos últimos valores, som, vibração e Wake Lock; confirmação ao restaurar padrões sem interromper contagens ativas.
 - **Sobre:** autoria, licença MIT, privacidade, projetos relacionados confirmados, compartilhamento com fallback para cópia e apoio Pix com QR gerado localmente.
 - **Acessibilidade:** rótulos, ícones decorativos ocultos de leitores de tela, foco visível, controles com alvos de pelo menos 44 px e suporte a teclado.
+- **PWA:** instalação quando suportada, app shell e recursos locais preparados para uso offline após a primeira carga; atualizações aguardam ação explícita e não podem ser aplicadas enquanto uma contagem estiver ativa.
+- **Identidade:** ícones e imagem de compartilhamento da xícara com relógio escolhida em T6; os metadados que exigem URL HTTPS absoluta permanecem pendentes da confirmação do endereço público.
 
 O app não garante alarme sonoro quando a página está fechada ou suspensa pelo navegador/sistema. Veja [arquitetura e limitações](docs/architecture.md#5-limitações-conhecidas-da-plataforma-web) e o [registro de progresso](docs/progress.md).
 
@@ -54,6 +56,7 @@ npm run dev
 - [Registro de progresso](docs/progress.md)
 - [Evidências visuais e E2E da T4](docs/qa/t4/README.md)
 - [Evidências visuais e E2E da T5](docs/qa/t5/README.md)
+- [Evidências de identidade e PWA da T6](docs/qa/t6/README.md)
 - [Protótipo aprovado](docs/reference/hora-do-cafe-v9.html)
 
 ## Licença

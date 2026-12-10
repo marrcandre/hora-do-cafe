@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Hora do Café</title>
+  <rect width="64" height="64" rx="14" fill="#392a21" />
+  <path d="M17 25h29v14c0 8-6 14-14 14h-2c-8 0-13-6-13-14V25Z" fill="#f8f0e6" />
+  <path d="M46 29h2a7 7 0 0 1 0 14h-5" fill="none" stroke="#f8f0e6" stroke-width="5" stroke-linecap="round" />
+  <circle cx="31.5" cy="38.5" r="9.5" fill="#805334" />
+  <path d="M31.5 33v5.5l4.5 3" fill="none" stroke="#f8f0e6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 20c-3-3 2-4 0-7" fill="none" stroke="#e9ded1" stroke-width="2.5" stroke-linecap="round" />
+</svg>

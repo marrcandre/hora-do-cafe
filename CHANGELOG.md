@@ -10,6 +10,9 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Instalação condicionada ao prompt nativo do navegador e compartilhamento com fallback para cópia quando existe um endereço válido do app.
 - Apoio voluntário via Pix com BR Code e QR gerados localmente, chave copiável e seleção manual como fallback.
 - Testes de preferências, APIs de instalação/compartilhamento, dados Pix e telas auxiliares; fluxo E2E e screenshots da T5 em `docs/qa/t5/`.
+- Identidade visual escolhida por Marco (xícara com relógio no corpo), ícones PWA/Apple/favicon e imagem OG local de 1200 × 630.
+- Service worker Workbox com precache do app shell, limpeza de caches antigos e atualização explícita após timer, cronômetro e alarme ficarem inativos; cabeçalhos CSP e de segurança em `vercel.json`.
+- Metadados Open Graph/Twitter estáticos básicos. URL canônica e URLs absolutas de imagem/compartilhamento aguardam confirmação do endereço público correto.
 - Estrutura inicial do projeto (Vue 3, Vite, TypeScript strict, Pinia, Lucide, Vitest, Playwright, ESLint, Prettier e workflow de CI).
 - Documentação viva inicial (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/implementation-plan.md`, `docs/progress.md`, `LICENSE`).
 - Camada de domínio puro (`src/domain/`) com calculadora, presets, timer, cronômetro, preferências, schema versionado e migração legada (`horaCafe`), com 100% de cobertura unitária.

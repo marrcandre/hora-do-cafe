@@ -81,7 +81,9 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 ### T6 — Identidade visual, PWA, offline e metadados SEO/OG
 
 - **Escopo:** Proposta de arte xícara + relógio para aprovação, geração de ícones (`192`, `512`, `maskable`, `apple-touch-icon-180`, `favicon.svg`) e `og-image.png` (`1200×630`), `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false`), guarda contra atualização durante timer/cronômetro/alarme ativos, metadados estáticos em `index.html` e `vercel.json`.
-- **Critérios de aceitação:** Build gera SW/manifest válidos; tags OG/Twitter/canonical presentes no HTML estático gerado em `dist/index.html`.
+- **Decisão visual:** Marco escolheu a opção C em 2026-12-10 — xícara clara com mostrador espresso integrado ao corpo — após comparar três propostas. Arte e evidências em `docs/qa/t6/identity/`.
+- **Critérios de aceitação técnica atendidos:** Build gera SW, manifest e ícones válidos; Workbox pré-cacheia os recursos locais; atualizações exigem ação explícita e bloqueiam estados de contagem ativos; cabeçalhos Vercel e metadados básicos estão no projeto.
+- **Pendência externa:** canonical e URLs absolutas OG/Twitter exigem um domínio HTTPS confirmado. A candidata `hora-do-cafe.vercel.app` serve outro aplicativo e permanece excluída; não inserir placeholders nem publicar até confirmar o endereço correto.
 
 ### T7 — Suíte E2E, auditoria, acessibilidade e roteiro mobile
 
@@ -103,7 +105,7 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 
 ## 6. Continuidade aprovada — 2026-12-10
 
-O plano original e as decisões aprovadas permanecem como referência. Após a auditoria do trabalho anterior, Marco autorizou continuidade autônoma na branch `feat/v0.1.0-mvp`, preservando alterações pendentes e sem publicação. Em 2026-12-10, Marco homologou manualmente a T4 e autorizou implementação, revisão e validação autônomas das tarefas T5, T6 e T7. A escolha definitiva entre três propostas de identidade visual será submetida durante a T6; a homologação final será submetida após a T7. Não avançar para T8 ou T9 sem autorização posterior.
+O plano original e as decisões aprovadas permanecem como referência. Após a auditoria do trabalho anterior, Marco autorizou continuidade autônoma na branch `feat/v0.1.0-mvp`, preservando alterações pendentes e sem publicação. Em 2026-12-10, Marco homologou manualmente a T4 e autorizou implementação, revisão e validação autônomas das tarefas T5, T6 e T7. Marco escolheu a opção C para a identidade durante a T6; a homologação final será submetida após a T7. Não avançar para T8 ou T9 sem autorização posterior.
 
 - **Stores:** manter uma única `appStore`; a revisão confirmou domínio puro independente, serviços injetáveis e responsabilidades separadas em funções/seções. Não foi identificado problema técnico que justifique dividir a store.
 - **Tempo:** manter timestamps de relógio de parede persistíveis (`Date.now()`). Saltos negativos preservam o restante do timer e evitam regressão do cronômetro; saltos positivos são contados como tempo, sem presumir que sejam alteração manual. `performance.now()` não é canônico porque não pode ser recuperado após recarga e seu avanço durante suspensão varia entre navegadores/plataformas. Limites documentados em `docs/architecture.md`.
@@ -111,5 +113,5 @@ O plano original e as decisões aprovadas permanecem como referência. Após a a
 - **Wake Lock e áudio:** invalidar solicitações obsoletas e liberar sentinelas tardias; invalidar também continuidades de saída de alarme quando a store parar ou o alarme for encerrado.
 - **T4:** concluir UI C+B com o protótipo v9 como referência, seis viewports, temas claro/escuro/sistema, campos personalizados, contagens independentes, acessibilidade básica, E2E e screenshots. Configurações e Sobre permanecem para T5; não manter controles sem ação.
 - **Homologação T4:** aprovada manualmente por Marco em 2026-12-10; a validação já registrada e as evidências em `docs/qa/t4/` ficam preservadas.
-- **T5–T7:** continuidade autorizada; implementar configurações e Sobre, apresentar três propostas visuais para escolha explícita durante a T6, concluir PWA/identidade após essa escolha e executar testes, auditoria, revisão independente e QA mobile da T7. A aprovação final após T7 é um ponto de parada antes de T8/T9. Endereço público e repositório definitivo permanecem pendentes: a URL candidata serve outro aplicativo e o repositório pretendido ainda não está acessível.
+- **T5–T7:** continuidade autorizada; T5 implementada e commitada, a identidade foi escolhida na T6 e a validação ampla, revisão independente e QA mobile seguem na T7. A aprovação final após T7 é um ponto de parada antes de T8/T9. Endereço público e repositório definitivo permanecem pendentes: a URL candidata serve outro aplicativo e o repositório pretendido ainda não está acessível.
 - **Validação:** cobertura de domínio 100% em todas as dimensões; testes críticos de serviços/stores sem impor cobertura artificial aos adaptadores. Auditar dependências de produção, preservar e registrar advisories somente de desenvolvimento se não houver necessidade técnica para atualização.
