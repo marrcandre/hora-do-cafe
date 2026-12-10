@@ -2,6 +2,8 @@ import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it } from "vitest";
 import App from "../../../src/App.vue";
+import { STORAGE_KEY } from "../../../src/domain/storageSchema";
+import { useAppStore } from "../../../src/stores/appStore";
 
 describe("App main view integration", () => {
   it("renders prototype defaults and updates calculator modes and custom inputs", async () => {
@@ -47,6 +49,31 @@ describe("App main view integration", () => {
     await wrapper.find('[data-time="chrono"]').trigger("click");
     await wrapper.find("#chronoStart").trigger("click");
     expect(wrapper.find("#chronoStart").attributes("aria-label")).toBe("Pausar");
+
+    wrapper.unmount();
+  });
+
+  it("opens settings and about without discarding persisted preferences or timer state", async () => {
+    localStorage.clear();
+    setActivePinia(createPinia());
+    const store = useAppStore();
+    const wrapper = mount(App);
+
+    await wrapper.find("#openSettings").trigger("click");
+    expect(wrapper.find("#settingsView").exists()).toBe(true);
+    await wrapper.find("#themeChoice").setValue("system");
+    await wrapper.find("#defaultRatio").setValue("16.5");
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    expect(saved.snapshot.settings.theme).toBe("system");
+    expect(saved.snapshot.settings.defaultRatio).toBe(16.5);
+
+    await wrapper.find("#settingsAbout").trigger("click");
+    expect(wrapper.find("#aboutView").exists()).toBe(true);
+    await wrapper.find("#backFromAbout").trigger("click");
+    await wrapper.find("#backToApp").trigger("click");
+    expect(wrapper.find("#result").text()).toBe("33 g");
+    expect(store.settings.theme).toBe("system");
 
     wrapper.unmount();
   });

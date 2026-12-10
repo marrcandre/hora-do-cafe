@@ -2,22 +2,40 @@
 
 ## Status Geral
 
-| Etapa / Tarefa                         | Status                       | Observações                                                                                                   |
-| :------------------------------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| Etapa 0 — Análise e Planejamento       | Concluída                    | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
-| T1 — Fundação, qualidade e docs        | Concluída                    | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
-| T2 — Domínio puro (100% cobertura)     | Concluída                    | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
-| T3 — Serviços, persistência e stores   | Concluída com correções      | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
-| T4 — Interface principal C+B           | Concluída para homologação   | 6 E2E aprovados; seis viewports em claro/escuro; screenshots em `docs/qa/t4/`                                 |
-| T5 — Configurações e Sobre             | Aguardando homologação de T4 | —                                                                                                             |
-| T6 — Identidade, PWA, offline e SEO/OG | Aguardando homologação de T4 | —                                                                                                             |
-| T7 — E2E, auditoria e QA mobile        | Aguardando T5–T6             | —                                                                                                             |
-| T8 — Homologação final                 | Pendente                     | —                                                                                                             |
-| T9 — Release v0.1.0                    | Pendente de autorização      | —                                                                                                             |
+| Etapa / Tarefa                         | Status                      | Observações                                                                                                   |
+| :------------------------------------- | :-------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| Etapa 0 — Análise e Planejamento       | Concluída                   | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
+| T1 — Fundação, qualidade e docs        | Concluída                   | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
+| T2 — Domínio puro (100% cobertura)     | Concluída                   | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
+| T3 — Serviços, persistência e stores   | Concluída com correções     | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
+| T4 — Interface principal C+B           | Homologada manualmente      | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
+| T5 — Configurações e Sobre             | Concluída                   | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
+| T6 — Identidade, PWA, offline e SEO/OG | Em andamento                | Preparar três propostas para escolha; URL e repositório oficiais seguem sem confirmação                       |
+| T7 — E2E, auditoria e QA mobile        | Aguardando T6               | Revisão independente e validação ampla autorizadas                                                            |
+| T8 — Homologação final                 | Aguardando aprovação pós-T7 | Não iniciar sem autorização expressa                                                                          |
+| T9 — Release v0.1.0                    | Pendente de autorização     | Sem push, merge, tag, deploy ou publicação                                                                    |
 
 ---
 
 ## Diário de Execução
+
+### 2026-12-10 — Homologação da T4 e autorização de continuidade
+
+- Marco confirmou a homologação visual da T4 e autorizou implementação, revisão e validação autônomas das tarefas T5, T6 e T7.
+- A implementação começa pela T5, conforme solicitado. A T6 mantém um checkpoint para escolha explícita de uma entre três propostas de identidade visual; a T7 termina com relatório para aprovação final.
+- A T4 permanece encerrada e seus testes/screenhots permanecem como evidências; nenhuma alteração significativa na tela principal foi autorizada. T8 e T9 não estão autorizadas nesta etapa.
+- Preservar a branch `feat/v0.1.0-mvp`, os commits existentes e o histórico do Antigravity; executar localmente, sem remotes, push, merge ou publicação.
+
+### 2026-12-10 — T5: Configurações, Sobre e revisão independente
+
+- **Implementação:** preferências de tema, proporção e duração padrão, restauração dos últimos valores, som/teste, vibração, Wake Lock, orientação de instalação, confirmação para restaurar padrões, página Sobre, compartilhamento Web Share/clipboard e QR Pix local.
+- **Referências:** Hora de Lavar e Julib foram inspecionados nos projetos locais somente para leitura. A tela Sobre segue a leitura editorial do Hora de Lavar e a complementa com links e autoria verificados no Julib.
+- **Disponibilidade externa verificada:** `https://hora-do-cafe.vercel.app` responde HTTP 200, mas seu HTML descreve outro aplicativo (intervalo para café); `https://github.com/marrcandre/hora-do-cafe` responde 404. O repositório `https://github.com/marrcandre/hora-de-lavar` também responde 404; o app Hora de Lavar e o projeto Julib respondem 200, e o repositório Julib está acessível.
+- **Decisões após revisão independente:** não exibir nem compartilhar a URL de produção candidata; deixar `productionUrl` e `repositoryUrl` sem configuração até confirmar endereços corretos. Em execução local sem URL pública confirmada, a tela explica a limitação e não mostra uma ação que compartilhe `localhost`. O link de código-fonte do Hora de Lavar foi removido enquanto retorna 404. A descrição da duração padrão foi alinhada à precedência aprovada: ela é usada em nova sessão quando “Restaurar os últimos valores usados” está desativado; com a opção ativada, restaura-se a duração anterior. Contagens ativas continuam preservadas.
+- **Revisão independente:** um agente revisou a T5 em passagem separada, sem modificar arquivos nem executar testes. Encontrou três pontos: URL pública candidata apontava para outro aplicativo (corrigido), link do repositório Hora de Lavar retorna 404 (corrigido) e texto da duração padrão divergia da precedência (corrigido). Também confirmou bons resultados de acessibilidade visual em 390 × 844.
+- **Validação final:** em Node `v24.24.0`/npm `11.21.1`, `npm ci`, `npm ls --depth=0`, `npm run check` e `npm run test:e2e` aprovados. Foram aprovados 77 testes unitários em 16 arquivos e 7 testes E2E; lint, formatação, typecheck e build também passaram. Cobertura: domínio 100% em statements/branches/functions/lines; serviços 90,45% / 84,54% / 94,31% / 91,62%; `appStore` 87,17% / 74,86% / 100% / 90,07%; global 91,50% / 87,76% / 97,17% / 92,97%.
+- **Auditoria e diff:** `npm audit --omit=dev` encontrou zero vulnerabilidades; a auditoria completa mantém 7 advisories moderados em dependências de desenvolvimento. As correções disponíveis exigem downgrade incompatível de `vite-plugin-pwa`; dependências não foram alteradas indiscriminadamente. `git diff --check` passou; capturas Playwright em `docs/qa/t5/screenshots/` revisadas e artefatos de T4 preservados.
+- **Evidências:** fluxo automatizado em `tests/e2e/t5.spec.ts`; capturas de Configurações e Sobre em `docs/qa/t5/screenshots/`. A T5 está concluída e commitada antes do início das mudanças da T6.
 
 ### 2026-12-10 — Etapa 0 e Baseline
 

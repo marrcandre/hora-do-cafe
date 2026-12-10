@@ -6,6 +6,10 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ### Adicionado
 
+- Telas de Configurações e Sobre com preferências locais, confirmação ao restaurar padrões e preservação de contagens ativas.
+- Instalação condicionada ao prompt nativo do navegador e compartilhamento com fallback para cópia quando existe um endereço válido do app.
+- Apoio voluntário via Pix com BR Code e QR gerados localmente, chave copiável e seleção manual como fallback.
+- Testes de preferências, APIs de instalação/compartilhamento, dados Pix e telas auxiliares; fluxo E2E e screenshots da T5 em `docs/qa/t5/`.
 - Estrutura inicial do projeto (Vue 3, Vite, TypeScript strict, Pinia, Lucide, Vitest, Playwright, ESLint, Prettier e workflow de CI).
 - Documentação viva inicial (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/implementation-plan.md`, `docs/progress.md`, `LICENSE`).
 - Camada de domínio puro (`src/domain/`) com calculadora, presets, timer, cronômetro, preferências, schema versionado e migração legada (`horaCafe`), com 100% de cobertura unitária.

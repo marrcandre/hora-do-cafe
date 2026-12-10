@@ -11,7 +11,7 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 - **Identificação do projeto:**
   - Nome: `Hora do Café` | Slug: `hora-do-cafe`
   - Repositório pretendido: `marrcandre/hora-do-cafe`
-  - URL pretendida: `https://hora-do-cafe.vercel.app`
+  - URL pretendida, ainda não confirmada: `https://hora-do-cafe.vercel.app`. A verificação em 2026-12-10 encontrou nessa URL um aplicativo de intervalo para café, distinto desta calculadora; não usar como destino ou metadado até confirmar um endereço correto.
   - Versão pública inicial: `v0.1.0` (`v0.9` no protótipo não é versão pública)
   - Idioma da UI/documentação: `pt-BR`; identificadores de código: inglês.
 
@@ -103,11 +103,13 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 
 ## 6. Continuidade aprovada — 2026-12-10
 
-O plano original e as decisões aprovadas permanecem como referência. Após a auditoria do trabalho anterior, Marco autorizou continuidade autônoma na branch `feat/v0.1.0-mvp`, preservando alterações pendentes e sem publicação. A etapa atual termina na T4 e aguarda homologação visual antes da T5.
+O plano original e as decisões aprovadas permanecem como referência. Após a auditoria do trabalho anterior, Marco autorizou continuidade autônoma na branch `feat/v0.1.0-mvp`, preservando alterações pendentes e sem publicação. Em 2026-12-10, Marco homologou manualmente a T4 e autorizou implementação, revisão e validação autônomas das tarefas T5, T6 e T7. A escolha definitiva entre três propostas de identidade visual será submetida durante a T6; a homologação final será submetida após a T7. Não avançar para T8 ou T9 sem autorização posterior.
 
 - **Stores:** manter uma única `appStore`; a revisão confirmou domínio puro independente, serviços injetáveis e responsabilidades separadas em funções/seções. Não foi identificado problema técnico que justifique dividir a store.
 - **Tempo:** manter timestamps de relógio de parede persistíveis (`Date.now()`). Saltos negativos preservam o restante do timer e evitam regressão do cronômetro; saltos positivos são contados como tempo, sem presumir que sejam alteração manual. `performance.now()` não é canônico porque não pode ser recuperado após recarga e seu avanço durante suspensão varia entre navegadores/plataformas. Limites documentados em `docs/architecture.md`.
 - **Múltiplas abas:** preferir Web Locks; na ausência dele, usar eleição temporária via BroadcastChannel; se também indisponível, usar lease localStorage de melhor esforço; se nenhum mecanismo existir, manter o app utilizável sem afirmar exclusão. Snapshot em BroadcastChannel dá sincronização em memória quando o armazenamento falha. Parada do alarme é propagada; reivindicação expira após 4 segundos.
 - **Wake Lock e áudio:** invalidar solicitações obsoletas e liberar sentinelas tardias; invalidar também continuidades de saída de alarme quando a store parar ou o alarme for encerrado.
 - **T4:** concluir UI C+B com o protótipo v9 como referência, seis viewports, temas claro/escuro/sistema, campos personalizados, contagens independentes, acessibilidade básica, E2E e screenshots. Configurações e Sobre permanecem para T5; não manter controles sem ação.
+- **Homologação T4:** aprovada manualmente por Marco em 2026-12-10; a validação já registrada e as evidências em `docs/qa/t4/` ficam preservadas.
+- **T5–T7:** continuidade autorizada; implementar configurações e Sobre, apresentar três propostas visuais para escolha explícita durante a T6, concluir PWA/identidade após essa escolha e executar testes, auditoria, revisão independente e QA mobile da T7. A aprovação final após T7 é um ponto de parada antes de T8/T9. Endereço público e repositório definitivo permanecem pendentes: a URL candidata serve outro aplicativo e o repositório pretendido ainda não está acessível.
 - **Validação:** cobertura de domínio 100% em todas as dimensões; testes críticos de serviços/stores sem impor cobertura artificial aos adaptadores. Auditar dependências de produção, preservar e registrar advisories somente de desenvolvimento se não houver necessidade técnica para atualização.

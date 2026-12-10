@@ -1,7 +1,6 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import {
-  DEFAULT_CALC_INPUTS,
   formatCalculatorResult,
   isPositiveFinite,
   parseDecimalInput,
@@ -12,6 +11,7 @@ import { COFFEE_PRESETS, isPresetValue, RATIO_PRESETS, WATER_PRESETS } from "../
 import {
   buildTimerSelectionFromDuration,
   DEFAULT_SETTINGS,
+  isThemePreference,
   resolveDurationFromSelection,
   type AppSettings,
   type CustomInputsState,
@@ -536,11 +536,30 @@ export function createAppStore(deps: AppDependencies = {}) {
 
     function updateSettings(partial: Partial<AppSettings>): void {
       const next: AppSettings = { ...settings.value, ...partial };
-      if (!isPositiveFinite(next.defaultRatio)) {
-        next.defaultRatio = DEFAULT_CALC_INPUTS.ratio;
+      if (!isThemePreference(partial.theme)) next.theme = settings.value.theme;
+      if (partial.defaultRatio === undefined || !isPositiveFinite(partial.defaultRatio)) {
+        next.defaultRatio = settings.value.defaultRatio;
       }
-      if (!Number.isFinite(next.defaultTimerDurationMs) || next.defaultTimerDurationMs <= 0) {
-        next.defaultTimerDurationMs = DEFAULT_SETTINGS.defaultTimerDurationMs;
+      const requestedDurationMs = partial.defaultTimerDurationMs;
+      if (
+        requestedDurationMs === undefined ||
+        !Number.isFinite(requestedDurationMs) ||
+        requestedDurationMs <= 0
+      ) {
+        next.defaultTimerDurationMs = settings.value.defaultTimerDurationMs;
+      } else {
+        next.defaultTimerDurationMs = Math.round(requestedDurationMs);
+      }
+      if (typeof partial.restoreLastValues !== "boolean") {
+        next.restoreLastValues = settings.value.restoreLastValues;
+      }
+      if (typeof partial.soundEnabled !== "boolean")
+        next.soundEnabled = settings.value.soundEnabled;
+      if (typeof partial.vibrationEnabled !== "boolean") {
+        next.vibrationEnabled = settings.value.vibrationEnabled;
+      }
+      if (typeof partial.keepScreenAwake !== "boolean") {
+        next.keepScreenAwake = settings.value.keepScreenAwake;
       }
       settings.value = next;
       persistAndNotify();

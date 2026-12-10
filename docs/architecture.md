@@ -10,11 +10,12 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
    - Meta de cobertura: 100% em linhas, funções, branches e statements.
 2. **`src/services/` (Adaptadores de infraestrutura):**
    - Persistência em `localStorage` com validação e fallback seguro.
-   - Áudio (Web Audio API), vibração (`navigator.vibrate`), `WakeLock`, coordenação entre abas (`BroadcastChannel` / `storage`), compartilhamento (`navigator.share` / clipboard) e ciclo de vida PWA.
+   - Áudio (Web Audio API), vibração (`navigator.vibrate`), `WakeLock`, coordenação entre abas (`BroadcastChannel` / `storage`), instalação quando `beforeinstallprompt` é oferecido, compartilhamento (`navigator.share` / clipboard), QR Pix local e ciclo de vida PWA.
 3. **`src/stores/` (Pinia):**
    - Orquestram domínio e serviços para a camada visual, disparando persistência apenas em transições de estado (nunca a cada tick).
 4. **`src/composables/`, `src/components/`, `src/views/` (Interface):**
    - Componentes Vue 3 em `<script setup lang="ts">` seguindo a paleta C+B e layout compacto do protótipo [`docs/reference/hora-do-cafe-v9.html`](reference/hora-do-cafe-v9.html).
+   - As telas auxiliares de Configurações e Sobre usam largura editorial responsiva e rolagem natural; a tela principal permanece compacta.
 5. **`src/config/`:**
    - Metadados institucionais (`app.ts`, `author.ts`, projetos relacionados).
 
@@ -22,8 +23,19 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 
 - Chave própria versionada em `localStorage` (`horaDoCafe:v1`) com migração automática da chave legada `horaCafe` na mesma origem quando válida.
 - Ausência ou corrupção de `localStorage` degrada graciosamente para valores em memória sem interromper a calculadora ou os relógios.
+- Preferências rejeitadas por validação em runtime mantêm o último valor válido. Erros de leitura/escrita são capturados; quando o app detecta falha de escrita, Configurações informa que as preferências não serão persistidas.
 
-## 3. Tempo, Suspensão e Múltiplas Abas
+## 3. Preferências, compartilhamento e instalação
+
+- Configurações atualizam tema e comportamento de recursos imediatamente; proporção e duração padrão afetam sessões futuras, sem alterar silenciosamente uma contagem em andamento.
+- Restaurar padrões exige uma segunda ação explícita. Timer, cronômetro e alarme ativos permanecem no estado atual.
+- A instalação só mostra um botão quando o navegador fornece um evento `beforeinstallprompt`; os demais contextos recebem orientação, sem simular uma ação disponível.
+- O QR Pix é composto de um BR Code local usando os dados confirmados; a biblioteca QR gera um `data:` URL no dispositivo, sem chamada de rede.
+- Compartilhamento usa o URL da página em produção. Em `localhost`, loopback, domínio `.local`/`.test` ou endereço IPv4 privado, usa um endereço público somente quando confirmado; enquanto não houver URL pública válida, a tela omite a ação e explica por que o link local não pode ser compartilhado como público.
+- Se Web Share for cancelado, o cancelamento é silencioso. Se a API falhar ou estiver ausente, tenta copiar; se clipboard também falhar, apresenta um campo selecionável para cópia manual.
+- O repositório `marrcandre/hora-do-cafe` ainda não está publicamente acessível; a tela Sobre não oferece links de código, versões ou problemas até o endereço ser confirmado.
+
+## 4. Tempo, Suspensão e Múltiplas Abas
 
 - Timer e cronômetro operam por timestamps (`startedAtMs`, `deadlineMs`, `accumulatedMs`) e estados explícitos; intervalos de UI apenas recalculam a exibição. O tempo é reconciliado ao iniciar, pausar, voltar à aba e recuperar a sessão.
 - `Date.now()` (relógio de parede) é a referência canônica durante a execução e na recuperação. O timer mantém o tempo restante observado antes de um salto para trás; um salto para frente é contado como tempo transcorrido. O cronômetro nunca diminui: após um salto para trás, consolida o tempo até a última observação e recomeça a contagem a partir do novo horário.
@@ -40,7 +52,7 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 - Se Web Locks, BroadcastChannel e armazenamento estiverem indisponíveis, cada aba permanece utilizável, mas não há coordenação entre abas e alarmes duplicados são possíveis. Não se promete exclusão nesse modo degradado.
 - Fechar a aba líder libera o Web Lock/lease e permite que outra aba assuma. Se a aba desaparecer sem executar o encerramento, a reivindicação temporária expira.
 
-## 4. Limitações Conhecidas da Plataforma Web
+## 5. Limitações Conhecidas da Plataforma Web
 
 - Navegadores móveis e sistemas operacionais (Android/iOS) podem suspender scripts, Web Audio e Wake Lock quando o aplicativo é fechado ou colocado em segundo plano por períodos prolongados. Ao retornar ou recarregar, a aplicação reconcilia o tempo reconhecido pelo relógio do sistema e exibe o estado atualizado, mas não promete disparo sonoro garantido com o app fechado/suspenso.
 - Wake Lock é solicitado apenas quando uma contagem ativa precisa manter a tela ligada e a página está visível. Solicitações assíncronas antigas são liberadas ao perder a demanda; falhas são toleradas e têm espera de 5 segundos antes de uma nova tentativa.

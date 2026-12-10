@@ -180,7 +180,7 @@ test("keeps keyboard focus visible and maintains accessible contrast and touch t
 }) => {
   await openFreshApp(page);
   await page.keyboard.press("Tab");
-  await expect(page.locator(":focus")).toHaveAttribute("id", "theme");
+  await expect(page.locator(":focus")).toHaveAttribute("id", "appMenu");
   const outlineStyle = await page
     .locator(":focus")
     .evaluate((element) => getComputedStyle(element).outlineStyle);

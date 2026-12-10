@@ -518,4 +518,21 @@ describe("appStore", () => {
 
     expect(startAlarm).not.toHaveBeenCalled();
   });
+
+  it("rejects invalid settings values while preserving the last valid preferences", () => {
+    setActivePinia(createPinia());
+    const store = createAppStore({ storage: createMemoryStorage() })();
+    const before = { ...store.settings };
+
+    store.updateSettings({
+      theme: "sepia" as never,
+      defaultRatio: Number.NaN,
+      defaultTimerDurationMs: 0,
+      soundEnabled: "yes" as never,
+    });
+
+    expect(store.settings).toEqual(before);
+    store.updateSettings({ defaultTimerDurationMs: 120_000.4 });
+    expect(store.settings.defaultTimerDurationMs).toBe(120_000);
+  });
 });

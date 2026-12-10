@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, toRef } from "vue";
-import { Coffee, Monitor, Moon, Sun } from "@lucide/vue";
+import { computed, onMounted, onUnmounted, ref, toRef } from "vue";
+import { Coffee, Info, Monitor, Moon, MoreHorizontal, Settings, Sun } from "@lucide/vue";
 import CalculatorCard from "./components/CalculatorCard.vue";
 import ClockCard from "./components/ClockCard.vue";
 import { useTheme } from "./composables/useTheme";
 import { appConfig } from "./config/app";
+import { createInstallManager, type InstallTarget } from "./services/installService";
 import { useAppStore } from "./stores/appStore";
+import AboutView from "./views/AboutView.vue";
+import SettingsView from "./views/SettingsView.vue";
 
 const store = useAppStore();
 const { effectiveTheme } = useTheme(toRef(() => store.settings.theme));
+const installManager = createInstallManager(window as unknown as InstallTarget);
+const activeView = ref<"main" | "settings" | "about">("main");
+const aboutReturnView = ref<"main" | "settings">("main");
 
 const themeLabel = computed(() => {
   const preference = store.settings.theme;
@@ -23,8 +29,14 @@ function handleVisibilityOrFocus(): void {
   store.reconcileNow();
 }
 
+function openAbout(from: "main" | "settings"): void {
+  aboutReturnView.value = from;
+  activeView.value = "about";
+}
+
 onMounted(() => {
   store.start();
+  installManager.start();
   tickTimerId = setInterval(() => {
     store.reconcileNow();
   }, 150);
@@ -42,29 +54,51 @@ onUnmounted(() => {
   document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
   window.removeEventListener("focus", handleVisibilityOrFocus);
   window.removeEventListener("pageshow", handleVisibilityOrFocus);
+  installManager.stop();
   store.stop();
 });
 </script>
 
 <template>
-  <main class="app-shell">
+  <main v-if="activeView === 'main'" class="app-shell">
     <header class="app-header">
       <h1>
         <Coffee class="icon" aria-hidden="true" />
         {{ appConfig.name }}
       </h1>
-      <button
-        id="theme"
-        type="button"
-        class="theme-toggle"
-        :aria-label="themeLabel"
-        :title="themeLabel"
-        @click="store.toggleThemeQuick()"
-      >
-        <Moon v-if="store.settings.theme === 'light'" class="icon" aria-hidden="true" />
-        <Monitor v-else-if="store.settings.theme === 'dark'" class="icon" aria-hidden="true" />
-        <Sun v-else class="icon" aria-hidden="true" />
-      </button>
+      <div class="header-actions">
+        <details class="app-navigation">
+          <summary id="appMenu" aria-label="Abrir navegação" title="Navegação">
+            <MoreHorizontal class="icon" aria-hidden="true" />
+          </summary>
+          <div class="app-navigation-panel" aria-label="Navegação da aplicação">
+            <button id="openSettings" type="button" @click="activeView = 'settings'">
+              <Settings class="icon" aria-hidden="true" />
+              Configurações
+            </button>
+            <button id="openAbout" type="button" @click="openAbout('main')">
+              <Info class="icon" aria-hidden="true" />
+              Sobre
+            </button>
+          </div>
+        </details>
+        <button
+          id="theme"
+          type="button"
+          class="theme-toggle"
+          :aria-label="themeLabel"
+          :title="themeLabel"
+          @click="store.toggleThemeQuick()"
+        >
+          <Moon v-if="store.settings.theme === 'light'" class="icon" aria-hidden="true" />
+          <Monitor
+            v-else-if="store.settings.theme === 'dark'"
+            class="icon"
+            aria-hidden="true"
+          />
+          <Sun v-else class="icon" aria-hidden="true" />
+        </button>
+      </div>
     </header>
 
     <CalculatorCard
@@ -103,4 +137,12 @@ onUnmounted(() => {
 
     <footer class="app-footer">{{ appConfig.name }} v{{ appConfig.version }}</footer>
   </main>
+
+  <SettingsView
+    v-else-if="activeView === 'settings'"
+    :install-manager="installManager"
+    @back="activeView = 'main'"
+    @open-about="openAbout('settings')"
+  />
+  <AboutView v-else @back="activeView = aboutReturnView" />
 </template>
