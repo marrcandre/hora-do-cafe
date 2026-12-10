@@ -1,11 +1,11 @@
 # Guia de QA manual em Android, iOS e desktop
 
-Este roteiro complementa os testes automatizados em Chromium, Firefox e Playwright WebKit em container. O WebKit automatizado não equivale ao Safari nem valida iOS. Execute os fluxos em aparelhos Android/iOS reais e em um desktop antes da publicação. Nenhum item manual foi executado nesta sessão; não havia aparelhos móveis nem endereço HTTPS público confirmado.
+Este roteiro complementa os testes automatizados em Chromium, Firefox e Playwright WebKit em container. O WebKit automatizado não equivale ao Safari nem valida iOS. Em 10/12/2026, o proprietário informou ter realizado testes manuais e homologou a candidata; não informou modelos, versões de sistema/navegador, fluxos ou resultados individuais. A homologação não é aqui convertida em evidência detalhada por dispositivo. Use o checklist abaixo para registrar testes físicos pós-publicação e preencher as lacunas de rastreabilidade.
 
 ## Preparação
 
 - Registre modelo do aparelho ou sistema operacional, navegador e data do teste.
-- Use uma build recente, entregue por HTTPS ou servida em localhost no próprio aparelho. Um endereço HTTP da rede local não é contexto seguro para service worker em muitos navegadores. Para validar instalação e Service Worker em um aparelho físico, use um preview HTTPS somente após autorização específica; nenhum deployment foi feito nesta etapa.
+- Use a versão publicada em HTTPS. Um endereço HTTP da rede local não é contexto seguro para service worker em muitos navegadores e não valida instalação PWA de forma integral.
 - Comece com dados do site limpos; carregue o app online e aguarde terminar a primeira carga antes de desligar a rede.
 
 ## Android — Chrome
@@ -43,6 +43,7 @@ Este roteiro complementa os testes automatizados em Chromium, Firefox e Playwrig
 
 ## Registro por aparelho
 
-| Data     | Aparelho / SO           | Navegador | Instalação | Offline | Contagens em segundo plano | Acessibilidade | Observações                                                                                         |
-| :------- | :---------------------- | :-------- | :--------- | :------ | :------------------------- | :------------- | :-------------------------------------------------------------------------------------------------- |
-| Pendente | Android / iOS / desktop | —         | —          | —       | —                          | —              | Android/iOS exigem aparelhos reais; QA desktop manual também pendente; HTTPS público não confirmado |
+| Data       | Aparelho / SO                   | Navegador     | Instalação                                           | Offline       | Contagens em segundo plano | Acessibilidade | Observações                                                                                                  |
+| :--------- | :------------------------------ | :------------ | :--------------------------------------------------- | :------------ | :------------------------- | :------------- | :----------------------------------------------------------------------------------------------------------- |
+| 10/12/2026 | Não informado pelo proprietário | Não informado | Homologação geral informada; detalhes não fornecidos | Não informado | Não informado              | Não informado  | Proprietário afirma ter testado manualmente e homologado a candidata; sem evidência por aparelho/fluxo       |
+| Pendente   | Android / iOS / desktop         | —             | —                                                    | —             | —                          | —              | Preencher após registrar aparelho, SO, navegador e resultado de cada fluxo; Playwright WebKit não valida iOS |

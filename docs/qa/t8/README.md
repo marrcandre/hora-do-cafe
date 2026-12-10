@@ -1,20 +1,22 @@
-# T8 — prontidão para homologação final
+# T8 — homologação final e prontidão de publicação
+
+> Este relatório preserva o retrato feito no encerramento da T8, antes da autorização da T9. Os resultados posteriores da T9 estão registrados ao final; não substitua o histórico pela situação atual.
 
 - **Data:** 10 de dezembro de 2026
 - **Branch:** `feat/v0.1.0-mvp`
-- **Estado:** preparação concluída; aguardando homologação manual do responsável. T8 não está marcada como concluída.
+- **Estado:** homologada pelo proprietário em 10 de dezembro de 2026; as limitações documentadas permanecem registradas.
 - **Escopo:** preservar T4 e identidade C, verificar endereços e GitHub em modo consulta, recuperar WebKit em ambiente isolado, revisar a candidata `v0.1.0`, preparar T9 e manter a prévia local acessível.
 
 ## Situação das tarefas
 
-| Tarefa | Situação atual                                                                                                                |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| T1–T3  | Concluídas; decisões e correções permanecem registradas em `docs/progress.md`.                                                |
-| T4     | Homologada manualmente; interface principal e identidade C preservadas.                                                       |
-| T5–T6  | Concluídas; Sobre, configurações, Pix, identidade e PWA permanecem sem alteração funcional nesta etapa.                       |
-| T7     | Relatório aprovado; testes automatizados WebKit foram completados na T8 por container oficial. QA manual real segue pendente. |
-| T8     | Em preparação; falta a homologação manual final e, se autorizada, validação física em HTTPS.                                  |
-| T9     | Não iniciada; depende da homologação final e autorização expressa.                                                            |
+| Tarefa | Situação atual                                                                                                                                |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1–T3  | Concluídas; decisões e correções permanecem registradas em `docs/progress.md`.                                                                |
+| T4     | Homologada manualmente; interface principal e identidade C preservadas.                                                                       |
+| T5–T6  | Concluídas; Sobre, configurações, Pix, identidade e PWA permanecem sem alteração funcional nesta etapa.                                       |
+| T7     | Relatório aprovado; testes automatizados WebKit foram completados na T8 por container oficial. QA manual real segue pendente.                 |
+| T8     | Homologada pelo proprietário em 10/12/2026. O responsável informou testes manuais, sem detalhar modelos, sistemas ou resultados por aparelho. |
+| T9     | Autorizada integralmente em 10/12/2026; publicação em andamento conforme `docs/release-checklist-v0.1.0.md`.                                  |
 
 ## Endereços Vercel
 
@@ -49,7 +51,7 @@ No host Manjaro, o browser WebKit baixado pelo Playwright não iniciava por falt
 - Playwright Chromium/Firefox: **24/24 E2E passaram** em cópia isolada e porta temporária 4174.
 - Os testes cobrem os fluxos funcionais, temas, cálculos, atualização/offline PWA, foco, contraste e viewports já aprovados.
 - O container usa Node `v26.14.0`; o `npm run check` e a validação principal deste checkout usam Node `v24.24.0`, conforme `.nvmrc`. O `engines` do pacote aceita Node 24 ou superior.
-- Playwright WebKit não é Safari e não comprova compatibilidade integral com iOS. Testes manuais continuam pendentes ([Playwright browsers](https://playwright.dev/docs/browsers), [Playwright Docker](https://playwright.dev/docs/docker)).
+- Playwright WebKit não é Safari e não comprova compatibilidade integral com iOS. O proprietário informou ter realizado testes manuais e homologou a candidata, mas não forneceu modelos de aparelho, sistemas, navegadores ou resultados detalhados; nenhuma cobertura física específica é inferida ([Playwright browsers](https://playwright.dev/docs/browsers), [Playwright Docker](https://playwright.dev/docs/docker)).
 
 A primeira tentativa de executar Chromium/Firefox na cópia isolada colidiu com a porta `4173`, mantida pelo preview homologável. A suíte foi repetida em `4174`, passou 24/24 e não modificou screenshots rastreadas. Os arquivos atuais de T4/T5/T7 e o protótipo v9 foram preservados.
 
@@ -78,7 +80,7 @@ A primeira tentativa de executar Chromium/Firefox na cópia isolada colidiu com 
 - Canonical, `og:url`, `og:image` absoluta e `twitter:image` continuam ausentes até escolha e aprovação do endereço HTTPS.
 - `vercel.json` foi inspecionado, mas headers e política de cache efetivos só podem ser validados em deployment; o preview local Vite não simula a camada de headers da Vercel.
 - Não houve deployment de preview/produção. Instalação PWA, Service Worker e offline em aparelhos físicos exigem uma origem HTTPS acessível; HTTP por IP na rede local não substitui esse contexto. Para validar em Android/iOS, será necessário um deployment de preview HTTPS separado, com autorização específica.
-- Não foram executados testes manuais em Android, Safari/iOS ou desktop.
+- O proprietário informou a execução de testes manuais e aprovou formalmente a candidata em 10/12/2026. Como não foram especificados aparelho, sistema, navegador, fluxos ou resultados individuais, permanece pendente a validação física rastreável por dispositivo; WebKit automatizado não é substituto de Safari/iOS.
 
 ## Dependências
 
@@ -86,7 +88,7 @@ A primeira tentativa de executar Chromium/Firefox na cópia isolada colidiu com 
 
 As versões lockadas `@vue/test-utils@2.6.0`, `vite-plugin-pwa@2.0.0` e `workbox-build@7.4.1` são as versões máximas publicadas consultadas. As resoluções apresentadas pelo `npm audit` exigem downgrade major para `@vue/test-utils@2.4.11` ou `vite-plugin-pwa@1.1.0`. Não identifiquei correção compatível de baixo risco; nenhuma dependência foi alterada e `npm audit fix --force` não foi executado.
 
-## Validação e preview local
+## Validação e preview local na T8
 
 Validação final executada com Node `v24.24.0` e npm `11.21.3`:
 
@@ -109,4 +111,21 @@ O build produziu 17 entradas de precache (1294,04 KiB), `dist/sw.js` e manifest.
 - [Proposta interna das release notes da v0.1.0](../../release-notes-v0.1.0-proposal.md).
 - Como referência, o fluxo do Hora de Lavar registra gates locais, integração GitHub–Vercel, inspeção de endpoints/headers/PWA, tag anotada e GitHub Release em `hora-de-lavar/docs/release-readiness/2026-12-02-finalizacao-b2.md` e notas separadas em `docs/release-notes/`.
 
-T9 não foi iniciada. A T8 aguarda homologação manual deste preview local. Nenhuma alteração de remote, push, merge, tag, release, criação de projeto ou deployment foi feita.
+## Homologação do proprietário
+
+Em 10/12/2026, o proprietário informou que realizou testes manuais e aprovou a versão candidata, homologando oficialmente a T8 considerando as limitações de plataforma documentadas. O registro não identifica dispositivos, versões de sistema/navegador nem resultados detalhados por fluxo; não atribuímos a aprovação a testes específicos em Android, iOS ou desktop.
+
+Na mesma autorização, o proprietário aprovou a execução integral da T9: criar `marrcandre/hora-do-cafe` público, configurar `origin`, integrar em `main`, configurar e publicar na Vercel, criar a tag anotada `v0.1.0` e a GitHub Release. O endereço de produção aprovado para tentativa foi `https://hora-do-cafe-app.vercel.app`; sua atribuição foi confirmada depois, durante a T9.
+
+O relatório de T8 e os resultados da seção anterior são o registro histórico daquela etapa. A homologação encerra T8, mas não substitui os smoke tests de produção ou eventual QA físico rastreável pós-publicação.
+
+## Atualização da T9 — 10/12/2026
+
+- A Vercel atribuiu `https://hora-do-cafe-app.vercel.app` ao projeto `hora-do-cafe-app`. A primeira implantação foi automaticamente classificada como produção antes da integração Git e da configuração Node 24; o deployment final de `main` ainda precisa substituí-la.
+- Foram refeitos `npm ci`, `npm ls --depth=0`, `npm run check`, build, auditorias e `git diff --check` com Node `v24.24.0`/npm `11.21.3`. A suíte tem 91 testes unitários em 19 arquivos; domínio 100% nas quatro dimensões. Serviços: 90,57% statements, 85,04% branches, 92,85% functions, 91,63% lines. Store: 86,88%, 74,86%, 97,56%, 90,07% respectivamente.
+- A execução Playwright final passou **36/36** testes: 12 Chromium, 12 Firefox e 12 WebKit, usando container oficial `mcr.microsoft.com/playwright:v1.65.2-noble` em cópia isolada.
+- A auditoria de produção continua com zero vulnerabilidades. A auditoria completa reporta 7 pacotes de desenvolvimento afetados por 5 advisories GHSA moderados; não foi identificada correção compatível de baixo risco e `npm audit fix --force` não foi executado.
+- O HTML estático agora inclui canonical, URLs Open Graph/Twitter absolutas, dimensões e alt, e `appConfig` aponta para a URL e o repositório aprovados. A CI local executa E2E nos três browsers; a execução remota ainda depende de GitHub.
+- Uma regressão de Firefox foi corrigida: o início do timer não aguarda `AudioContext.resume()` quando a promessa fica pendente. Testes E2E também aguardam o estado real do Service Worker e tratam o aviso offline sobreposto.
+- O proprietário informou testes manuais e homologou a candidata, mas não forneceu aparelhos, sistemas, navegadores ou resultados por fluxo. Playwright WebKit não valida Safari/iOS físico.
+- Continuam pendentes na data deste registro: commits de preparação, remote/push/merge, CI remota, conexão Git Vercel, deployment final `main`, smoke tests, tag e GitHub Release.

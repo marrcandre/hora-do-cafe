@@ -34,7 +34,7 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 - O QR Pix é composto de um BR Code local usando os dados confirmados; a biblioteca QR gera um `data:` URL no dispositivo, sem chamada de rede.
 - Compartilhamento usa o URL da página em produção. Em `localhost`, loopback, domínio `.local`/`.test` ou endereço IPv4 privado, usa um endereço público somente quando confirmado; enquanto não houver URL pública válida, a tela omite a ação e explica por que o link local não pode ser compartilhado como público.
 - Se Web Share for cancelado, o cancelamento é silencioso. Se a API falhar ou estiver ausente, tenta copiar; se clipboard também falhar, apresenta um campo selecionável para cópia manual.
-- O repositório `marrcandre/hora-do-cafe` ainda não está publicamente acessível; a tela Sobre não oferece links de código, versões ou problemas até o endereço ser confirmado.
+- A URL de produção aprovada e atribuída pela Vercel é `https://hora-do-cafe-app.vercel.app`; o repositório público `marrcandre/hora-do-cafe` está sendo criado na T9 e fornecerá os links de código, releases e problemas. O nome `hora-do-cafe.vercel.app` pertence a outro aplicativo e não é usado.
 
 ## 4. Tempo, Suspensão e Múltiplas Abas
 
@@ -66,4 +66,4 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 - Fechar o aviso de atualização durante uma contagem só o oculta temporariamente: o Service Worker continua aguardando e o aviso reaparece quando todas as contagens ficam inativas.
 - Fechar o aviso adia a atualização; não força `skipWaiting` nem recarrega a página. Se a pessoa fechar todas as abas, o ciclo normal do service worker pode ativar a versão aguardando quando não houver clientes antigos.
 - `vercel.json` define CSP sem `unsafe-inline`, proteção contra framing, MIME sniffing, política de referenciador e revalidação de `sw.js`/manifest. O CSP permite imagens `data:` para exibir o QR gerado localmente.
-- A imagem `public/og-image.png` tem 1200 × 630. O HTML inicial contém título, descrição, tipo, site e locale Open Graph e título/descrição Twitter. `og:url`, `og:image` absoluto, `twitter:image` e canonical não são emitidos até haver um domínio HTTPS confirmado; a URL atualmente candidata atende outro aplicativo.
+- A imagem `public/og-image.png` tem 1200 × 630. Com o endereço de produção confirmado, o HTML estático inicial define canonical, `og:url`, `og:image` absoluta e dimensões/alt, além de `twitter:card`, título, descrição, imagem e alt. A URL de produção é `https://hora-do-cafe-app.vercel.app`; testes garantem os valores sem depender de JavaScript.

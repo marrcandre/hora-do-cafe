@@ -11,7 +11,7 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 - **Identificação do projeto:**
   - Nome: `Hora do Café` | Slug: `hora-do-cafe`
   - Repositório pretendido: `marrcandre/hora-do-cafe`
-  - URL pretendida, ainda não confirmada: `https://hora-do-cafe.vercel.app`. A verificação em 2026-12-10 encontrou nessa URL um aplicativo de intervalo para café, distinto desta calculadora; não usar como destino ou metadado até confirmar um endereço correto.
+  - URL aprovada e atribuída pela Vercel durante a T9: `https://hora-do-cafe-app.vercel.app`. `https://hora-do-cafe.vercel.app` continua excluída porque serve outro aplicativo.
   - Versão pública inicial: `v0.1.0` (`v0.9` no protótipo não é versão pública)
   - Idioma da UI/documentação: `pt-BR`; identificadores de código: inglês.
 
@@ -83,7 +83,7 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 - **Escopo:** Proposta de arte xícara + relógio para aprovação, geração de ícones (`192`, `512`, `maskable`, `apple-touch-icon-180`, `favicon.svg`) e `og-image.png` (`1200×630`), `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false`), guarda contra atualização durante timer/cronômetro/alarme ativos, metadados estáticos em `index.html` e `vercel.json`.
 - **Decisão visual:** Marco escolheu a opção C em 2026-12-10 — xícara clara com mostrador espresso integrado ao corpo — após comparar três propostas. Arte e evidências em `docs/qa/t6/identity/`.
 - **Critérios de aceitação técnica atendidos:** Build gera SW, manifest e ícones válidos; Workbox pré-cacheia os recursos locais; atualizações exigem ação explícita e bloqueiam estados de contagem ativos; cabeçalhos Vercel e metadados básicos estão no projeto.
-- **Pendência externa:** canonical e URLs absolutas OG/Twitter exigem um domínio HTTPS confirmado. A candidata `hora-do-cafe.vercel.app` serve outro aplicativo e permanece excluída; não inserir placeholders nem publicar até confirmar o endereço correto.
+- **Resultado na T9:** após a Vercel atribuir `https://hora-do-cafe-app.vercel.app`, os metadados canônicos Open Graph/Twitter e os links públicos são configurados com URLs absolutas. A primeira implantação da Vercel foi automaticamente classificada como produção, conforme registrado no progresso; a release final ainda depende da CI, integração de `main` e smoke tests.
 
 ### T7 — Suíte E2E, auditoria, acessibilidade e roteiro manual
 
@@ -95,12 +95,15 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 ### T8 — Homologação final e prontidão de pré-publicação
 
 - **Escopo autorizado:** manter preview local do build de produção, verificar endereço Vercel e repositório GitHub apenas em consulta, resolver WebKit em ambiente isolado, revisar configuração PWA/segurança/metadados/CI/licença/autoria/Pix/dependências, corrigir pendências técnicas pequenas e preparar checklist/notas da T9.
-- **Critérios de saída:** relatório com evidências reais; preview local disponível; QA manual do responsável aguardando homologação; endereço HTTPS físico e deployment de preview dependem de autorização específica. Não marcar T8 concluída até a homologação manual.
+- **Critérios de saída:** relatório com evidências reais; preview local disponível; homologação manual do responsável registrada. QA físico por dispositivo e validação HTTPS instalada permanecem evidências distintas e não são inferidas sem identificação do aparelho e dos fluxos.
+- **Resultado:** homologada pelo proprietário em 2026-12-10. Marco informou ter realizado testes manuais e aprovou a candidata considerando as limitações documentadas. Não foram informados modelos, sistemas, navegadores ou resultados por aparelho. A execução Playwright WebKit 12/12 ocorreu em container oficial; não é validação de Safari/iOS.
 
 ### T9 — Release `v0.1.0`
 
-- **Escopo:** somente após homologação T8 e autorização expressa: criar/configurar `marrcandre/hora-do-cafe`, configurar remote, revisar e validar, integrar a branch em `main`, enviar e aguardar CI, configurar Vercel com projeto slug `hora-do-cafe` e alias HTTPS aprovado, verificar headers/metadados, testar PWA/offline em produção, executar smoke tests, criar tag anotada `v0.1.0`, GitHub Release e manter rollback pronto.
-- **Materiais preparados:** [checklist de publicação](release-checklist-v0.1.0.md) e [proposta de release notes](release-notes-v0.1.0-proposal.md). Nenhuma ação T9 foi executada.
+- **Escopo autorizado em 2026-12-10:** criar o repositório público `marrcandre/hora-do-cafe`, configurar `origin`, integrar `feat/v0.1.0-mvp` em `main` com merge `--no-ff`, publicar via GitHub/Vercel, validar CI, produção, headers, metadados e PWA, depois criar tag anotada `v0.1.0` e GitHub Release. Projeto Vercel pretendido: `hora-do-cafe-app`; URL HTTPS preferida para atribuição e produção: `https://hora-do-cafe-app.vercel.app`. Só consolidar URL após a Vercel atribuí-la; se não for possível, parar e solicitar escolha de alternativa.
+- **Critérios de saída:** checklist de publicação completo, verificações locais e CI verdes, deployment `main` validado em HTTPS, tag/Release no commit servido, auditoria registrada e rollback documentado.
+- **Materiais de release:** [checklist de publicação](release-checklist-v0.1.0.md), [proposta histórica](release-notes-v0.1.0-proposal.md) e [release notes finais](release-notes-v0.1.0.md).
+- **Estado em 10/12/2026:** o endereço aprovado foi atribuído ao projeto Vercel; o repositório GitHub público foi confirmado como inexistente antes da criação e agora está criado vazio com descrição, homepage e tópicos. A primeira implantação foi classificada automaticamente como produção antes da conexão Git; commits, remote/push, CI, produção final da branch `main`, smoke tests, tag e GitHub Release ainda estão pendentes.
 
 ## 5. Estratégia de Rollback
 
@@ -109,7 +112,7 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 
 ## 6. Continuidade aprovada — 2026-12-10
 
-O plano original e as decisões aprovadas permanecem como referência. Marco homologou manualmente a T4, escolheu a identidade C e autorizou T5–T7; depois aprovou o relatório T7 e autorizou a preparação da T8. A T8 permanece em andamento até a homologação manual da prévia local. T9 depende de homologação final e autorização expressa. Não criar projeto/repositório, configurar remote, publicar ou fazer deployment sem autorização.
+O plano original e as decisões aprovadas permanecem como referência. Marco homologou manualmente a T4, escolheu a identidade C e autorizou T5–T7; depois aprovou o relatório T7 e autorizou a preparação da T8. Em 2026-12-10, informou ter realizado testes manuais, homologou oficialmente a T8 e autorizou a execução integral da T9. O registro não especifica dispositivos ou resultados por sistema e não é evidência detalhada de QA físico Android/iOS. T9 deve confirmar a atribuição de `https://hora-do-cafe-app.vercel.app`; sem sucesso, não trocar o domínio sem autorização.
 
 - **Stores:** manter uma única `appStore`; a revisão confirmou domínio puro independente, serviços injetáveis e responsabilidades separadas em funções/seções. Não foi identificado problema técnico que justifique dividir a store.
 - **Tempo:** manter timestamps de relógio de parede persistíveis (`Date.now()`). Saltos negativos preservam o restante do timer e evitam regressão do cronômetro; saltos positivos são contados como tempo, sem presumir que sejam alteração manual. `performance.now()` não é canônico porque não pode ser recuperado após recarga e seu avanço durante suspensão varia entre navegadores/plataformas. Limites documentados em `docs/architecture.md`.
@@ -117,5 +120,6 @@ O plano original e as decisões aprovadas permanecem como referência. Marco hom
 - **Wake Lock e áudio:** invalidar solicitações obsoletas e liberar sentinelas tardias; invalidar também continuidades de saída de alarme quando a store parar ou o alarme for encerrado.
 - **T4:** concluir UI C+B com o protótipo v9 como referência, seis viewports, temas claro/escuro/sistema, campos personalizados, contagens independentes, acessibilidade básica, E2E e screenshots. Configurações e Sobre permanecem para T5; não manter controles sem ação.
 - **Homologação T4:** aprovada manualmente por Marco em 2026-12-10; a validação já registrada e as evidências em `docs/qa/t4/` ficam preservadas.
-- **T5–T7:** concluídas; T7 foi validada em Chromium/Firefox e revisada por agentes independentes. Na T8, WebKit passou em container oficial. A candidata local será submetida à homologação manual. Endereço público e repositório definitivo permanecem pendentes: os candidatos Vercel ainda não têm disponibilidade confirmada e `marrcandre/hora-do-cafe` não existe atualmente.
+- **T5–T7:** concluídas; 36 E2E passaram em Chromium/Firefox/WebKit durante a preparação da T9. A homologação manual da candidata foi informada pelo proprietário, sem aparelhos/resultados especificados.
+- **T9 até aqui:** a URL `https://hora-do-cafe-app.vercel.app` foi efetivamente atribuída ao projeto autorizado e o repositório público vazio `marrcandre/hora-do-cafe` foi criado. Metadados e links absolutos foram implementados. A primeira implantação foi automaticamente marcada como produção antes da configuração Node 24 e integração Git; ela é intermediária, e ainda não satisfaz a publicação final. `npm run check`, 36 E2E, auditoria de produção e diff check passaram; commits, remote/push, CI, deployment final de `main`, smoke tests e release seguem pendentes.
 - **Validação:** cobertura de domínio 100% em todas as dimensões; testes críticos de serviços/stores sem impor cobertura artificial aos adaptadores. Auditar dependências de produção, preservar e registrar advisories somente de desenvolvimento se não houver necessidade técnica para atualização.

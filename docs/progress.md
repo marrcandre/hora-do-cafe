@@ -2,22 +2,48 @@
 
 ## Status Geral
 
-| Etapa / Tarefa                         | Status                             | Observações                                                                                                   |
-| :------------------------------------- | :--------------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| Etapa 0 — Análise e Planejamento       | Concluída                          | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
-| T1 — Fundação, qualidade e docs        | Concluída                          | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
-| T2 — Domínio puro (100% cobertura)     | Concluída                          | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
-| T3 — Serviços, persistência e stores   | Concluída com correções            | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
-| T4 — Interface principal C+B           | Homologada manualmente             | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
-| T5 — Configurações e Sobre             | Concluída                          | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
-| T6 — Identidade, PWA, offline e SEO/OG | Concluída com pendência externa    | Opção C escolhida; canonical e URLs absolutas aguardam domínio HTTPS confirmado                               |
-| T7 — E2E, auditoria e QA               | Concluída; QA manual pendente      | 24/24 Chromium/Firefox na T7; WebKit 12/12 em container na T8; Safari/iOS e QA manual pendentes               |
-| T8 — Homologação final                 | Em preparação; aguarda homologação | Preview local ativo; HTTPS físico exige autorização específica; nenhum deployment feito                       |
-| T9 — Release v0.1.0                    | Pendente de autorização            | Sem push, merge, tag, deploy ou publicação                                                                    |
+| Etapa / Tarefa                         | Status                       | Observações                                                                                                      |
+| :------------------------------------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| Etapa 0 — Análise e Planejamento       | Concluída                    | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura             |
+| T1 — Fundação, qualidade e docs        | Concluída                    | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados    |
+| T2 — Domínio puro (100% cobertura)     | Concluída                    | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                       |
+| T3 — Serviços, persistência e stores   | Concluída com correções      | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões        |
+| T4 — Interface principal C+B           | Homologada manualmente       | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                      |
+| T5 — Configurações e Sobre             | Concluída                    | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                         |
+| T6 — Identidade, PWA, offline e SEO/OG | Concluída                    | Opção C escolhida; canonical e URLs absolutas consolidadas após a atribuição Vercel na T9                        |
+| T7 — E2E, auditoria e QA               | Concluída                    | Chromium/Firefox/WebKit automatizados; homologação manual informada pelo proprietário, sem detalhes por aparelho |
+| T8 — Homologação final                 | Homologada pelo proprietário | Aprovação manual informada em 10/12/2026; aparelhos e resultados detalhados não especificados                    |
+| T9 — Release v0.1.0                    | Em andamento, autorizada     | URL e repositório público confirmados; commits, remote/push, CI, merge, deployment final e release pendentes     |
 
 ---
 
 ## Diário de Execução
+
+### 2026-12-10 — Homologação final da T8 e autorização da T9
+
+- Marco informou que realizou testes manuais da versão candidata, aprovou a aplicação e homologou oficialmente a T8 considerando as limitações de plataforma já documentadas.
+- O responsável não especificou modelos de aparelho, versões de sistema/navegador, fluxos ou resultados por dispositivo. Este registro não afirma validação física específica em Android, iOS ou desktop; a validação manual detalhada por aparelho permanece uma evidência pendente.
+- A interface principal homologada, identidade visual C, protótipo v9, decisões arquiteturais, commits e evidências existentes permanecem preservados. Nenhuma funcionalidade nova foi autorizada.
+- Marco autorizou integralmente a T9: revalidar, criar o repositório público `marrcandre/hora-do-cafe`, configurar `origin`, integrar a branch em `main` com merge `--no-ff`, publicar pela Vercel, validar produção e criar tag anotada/GitHub Release `v0.1.0`.
+- Identificação pretendida: nome público Hora do Café; projeto Vercel `hora-do-cafe-app`; endereço HTTPS aprovado para tentativa `https://hora-do-cafe-app.vercel.app`; produção em `main`. O endereço só será consolidado nos metadados se a Vercel confirmar sua atribuição. Se a atribuição falhar, interromper a publicação sem trocar para outra URL.
+- A preparação iniciou com a branch `feat/v0.1.0-mvp` limpa em `d379c6a`, `main` local no baseline `5e9ac0d` e nenhum remote configurado.
+- A CLI oficial Vercel `68.9.0` confirmou a conta proprietária e criou o projeto `hora-do-cafe-app` (`prj_htckG6sBOGJJDLifWozyGaStoyyr`) no plano Hobby, configurado para Vite, Node `24.x`, `npm ci`, `npm run build` e `dist`. A definição de `main` como branch de produção aguarda a conexão GitHub, ausente no momento da criação.
+- O primeiro deployment CLI recebeu `READY` e a Vercel atribuiu `https://hora-do-cafe-app.vercel.app`, confirmando o endereço aprovado. A Vercel classificou automaticamente o primeiro deployment como `production`, mesmo sem `--prod`; ID `dpl_J2nQd8MmhYS5UP2MddiEKZEkN79b`. Essa primeira build usou o Node `26.x` padrão anterior à atualização das configurações. A configuração do projeto agora aponta para Node `24.x`; será gerado um novo deployment de `main` depois da integração e CI.
+- O endpoint público inicial respondeu HTTP 200 e entregou CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` e `Cache-Control: public, max-age=0, must-revalidate` para o HTML. Esse deployment inicial apenas confirma a associação do host e os headers; ainda não é a candidata final com metadados canônicos nem a release validada.
+
+### 2026-12-10 — Pré-validação da T9 e correções
+
+- **Ambiente e dependências:** Node `v24.24.0`, npm `11.21.3`; `npm ci` e `npm ls --depth=0` concluíram sem erro. `package.json` e `package-lock.json` permanecem alinhados, versão runtime única `0.1.0`.
+- **Verificações locais:** `npm run check` passou: lint, formatação, typecheck, **91 testes unitários em 19 arquivos**, cobertura e build. Domínio: **100%** de statements, branches, functions e lines; serviços: 90,57% / 85,04% / 92,85% / 91,63%; store: 86,88% / 74,86% / 97,56% / 90,07% (na ordem statements / branches / functions / lines). Build PWA: 17 entradas de precache, 1294,86 KiB. `git diff --check` passou.
+- **E2E:** **36/36** testes passaram no container oficial Playwright `v1.65.2-noble`: 12 Chromium, 12 Firefox, 12 WebKit. O container foi executado numa cópia temporária isolada; screenshots e protótipo v9 rastreados não foram alterados.
+- **Correção de navegador:** investigação reproduziu que `AudioContext.resume()` pode ficar pendente no Firefox e bloquear o início do timer. `appStore` agora solicita desbloqueio de áudio sem aguardar a promessa; regressão unitária cobre uma promessa pendente. Timer começa sem depender da resolução do áudio.
+- **Estabilidade de E2E:** o teste de atualização PWA aguarda controle e estado real do Service Worker; E2E de Configurações/Sobre dispensam o aviso offline quando ele aparece sobre os controles. Os três navegadores passaram na execução final.
+- **Metadados/links:** depois da atribuição Vercel, `index.html` emite canonical, `og:url`, imagem absoluta OG/Twitter, dimensões e alt no HTML estático. `appConfig` usa o repositório e URL aprovados; testes unitários/E2E verificam esses endereços.
+- **CI:** workflow foi ampliado para Chromium, Firefox e WebKit depois de `npm run check`, com Node do `.nvmrc`, `npm ci`, permissões `contents: read` e limite de execução. A CI remota ainda depende do push e da conexão do GitHub.
+- **Auditoria:** `npm audit --omit=dev` reportou zero vulnerabilidades. A auditoria completa encontrou 7 pacotes afetados por 5 advisories GHSA moderados, somente em dependências de desenvolvimento; nenhuma correção compatível de baixo risco foi identificada. Não executado `npm audit fix --force`.
+- **Revisão independente:** três agentes revisaram funcionalidade/tempo, segurança/PWA/CI e acessibilidade/testes/docs. A condição temporária de links do repositório antes de sua criação foi resolvida criando o repositório vazio autorizado. A referência a um relatório T9 ausente foi resolvida com a criação de `docs/qa/t9/README.md`. Não houve achado crítico ou regressão relevante no código. O registro detalhado está em `docs/qa/t9/README.md`.
+- **GitHub:** após nova consulta autenticada (conta `marrcandre`, escopos `repo` e `workflow`), a API retornou 404 para o repositório inexistente. Foi criado o repositório público vazio `marrcandre/hora-do-cafe`, sem README/licença/arquivos automáticos. Descrição, homepage HTTPS e tópicos já estão configurados. Ainda sem remote local ou commits enviados.
+- **Pendências:** configuração do remote, push/merge `--no-ff`, CI remota, conexão Git Vercel, deployment final Node 24, validação de produção, tag e GitHub Release. A homologação manual do proprietário não contém dados por aparelho; Safari/iOS físico não está comprovado pelo Playwright WebKit.
 
 ### 2026-12-10 — Homologação da T4 e autorização de continuidade
 
