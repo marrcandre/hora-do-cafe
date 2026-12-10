@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const screenshotDir = "docs/qa/t7/screenshots";
 const serviceWorkerPath = resolve(process.cwd(), "dist/sw.js");
@@ -16,12 +16,6 @@ test.afterEach(async ({ page }) => {
   });
 });
 
-async function openFreshApp(page: Page): Promise<void> {
-  await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-}
-
 test("serves PWA metadata, local icons, and app shell after the first offline-ready load", async ({
   page,
 }) => {
@@ -32,8 +26,22 @@ test("serves PWA metadata, local icons, and app shell after the first offline-re
     "Hora do Café — Seu café, na medida certa.",
   );
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "pt_BR");
-  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://hora-do-cafe-app.vercel.app/",
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://hora-do-cafe-app.vercel.app/",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://hora-do-cafe-app.vercel.app/og-image.png",
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    "https://hora-do-cafe-app.vercel.app/og-image.png",
+  );
 
   const manifestPath = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(manifestPath).toBe("/manifest.webmanifest");
@@ -75,12 +83,16 @@ test("serves PWA metadata, local icons, and app shell after the first offline-re
 test("holds a waiting service worker update until the timer is reset", async ({ page }) => {
   const originalServiceWorker = await readFile(serviceWorkerPath, "utf8");
   try {
-    await openFreshApp(page);
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-    });
+    await page.goto("/");
+    await expect(page.locator(".pwa-notice")).toContainText(
+      "O aplicativo está pronto para uso offline",
+      { timeout: 10_000 },
+    );
+    await page.getByRole("button", { name: "Entendi" }).click();
     await page.reload();
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
+      timeout: 10_000,
+    });
 
     await page.locator("#preset").selectOption("custom");
     await page.locator("#mins").fill("5");
@@ -119,9 +131,19 @@ test("holds a waiting service worker update until the timer is reset", async ({ 
       path: `${screenshotDir}/390x844-update-ready.png`,
       fullPage: true,
     });
+    const pageReloaded = page.waitForEvent("load", { timeout: 10_000 });
     await updateButton.click();
+    await pageReloaded;
     await expect(page.getByRole("heading", { name: "Hora do Café" })).toBeVisible();
-    await expect(page.locator(".pwa-notice")).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())?.waiting),
+      )
+      .toBe(true);
+    const readyNotice = page.locator(".pwa-notice");
+    if (await readyNotice.isVisible()) {
+      await expect(readyNotice).not.toContainText("Uma atualização está pronta para instalar");
+    }
   } finally {
     await writeFile(serviceWorkerPath, originalServiceWorker);
   }

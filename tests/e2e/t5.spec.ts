@@ -8,6 +8,12 @@ async function openFreshApp(page: Page): Promise<void> {
   await page.reload();
 }
 
+async function installPwaNoticeDismissal(page: Page): Promise<void> {
+  await page.addLocatorHandler(page.locator(".pwa-notice"), async (notice) => {
+    await notice.getByRole("button", { name: /^(Fechar aviso|Entendi)$/ }).click();
+  });
+}
+
 test("persists settings, confirms restoration without stopping a count, and opens About", async ({
   page,
 }) => {
@@ -19,8 +25,7 @@ test("persists settings, confirms restoration without stopping a count, and open
   await page.locator("#appMenu").click();
   await page.locator("#openSettings").click();
   await expect(page.locator("#settingsView h1")).toHaveText("Configurações");
-  const dismissNotice = page.getByRole("button", { name: /^(Fechar aviso|Entendi)$/ });
-  if (await dismissNotice.isVisible()) await dismissNotice.click();
+  await installPwaNoticeDismissal(page);
 
   await page.locator("#themeChoice").selectOption("dark");
   await page.locator("#defaultRatio").fill("16.5");
@@ -56,12 +61,25 @@ test("persists settings, confirms restoration without stopping a count, and open
   await page.locator("#settingsAbout").click();
   await expect(page.locator("#aboutView h1")).toHaveText("Hora do Café");
   await expect(page.locator("img.pix-qr")).toHaveAttribute("src", /^data:image\/png;base64,/);
-  await expect(
-    page.getByText("O repositório público ainda não está disponível."),
-  ).toBeVisible();
-  await expect(page.locator("#shareApp")).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(
-    "O endereço público desta aplicação ainda não está confirmado",
+  await expect(page.getByRole("link", { name: "Repositório" })).toHaveAttribute(
+    "href",
+    "https://github.com/marrcandre/hora-do-cafe",
+  );
+  await expect(page.getByRole("link", { name: "Versões" })).toHaveAttribute(
+    "href",
+    "https://github.com/marrcandre/hora-do-cafe/releases",
+  );
+  await expect(page.getByRole("link", { name: "Relatar problema" })).toHaveAttribute(
+    "href",
+    "https://github.com/marrcandre/hora-do-cafe/issues",
+  );
+  await expect(page.locator("#shareApp")).toBeVisible();
+  await expect(page.locator(".published-link")).toHaveAttribute(
+    "href",
+    "https://hora-do-cafe-app.vercel.app",
+  );
+  await expect(page.getByText("O repositório público ainda não está disponível.")).toHaveCount(
+    0,
   );
   await page.screenshot({ path: `${screenshotDir}/390x844-light-about.png`, fullPage: true });
 
