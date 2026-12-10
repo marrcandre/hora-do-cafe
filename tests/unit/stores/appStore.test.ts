@@ -186,6 +186,24 @@ describe("appStore", () => {
     store.stop();
   });
 
+  it("starts the timer when audio unlocking remains pending", async () => {
+    setActivePinia(createPinia());
+    const audioService = new AudioService(() => null);
+    const unlockSpy = vi
+      .spyOn(audioService, "unlock")
+      .mockImplementation(() => new Promise<boolean>(() => undefined));
+    const store = createAppStore({ audioService })();
+
+    store.selectTimerPreset("30");
+    void store.toggleTimer();
+
+    await vi.waitFor(() => expect(store.timer.status).toBe("running"), {
+      timeout: 100,
+      interval: 1,
+    });
+    expect(unlockSpy).toHaveBeenCalledOnce();
+  });
+
   it("recovers running timer and respects restoreLastValues=false on reload", async () => {
     setActivePinia(createPinia());
     const storage = createMemoryStorage();

@@ -465,7 +465,8 @@ export function createAppStore(deps: AppDependencies = {}) {
       if (timer.value.status === "running") {
         timer.value = pauseTimer(timer.value, currentMs);
       } else {
-        await audioService.unlock();
+        // Some browsers may keep AudioContext.resume() pending; timing must not wait for audio.
+        void audioService.unlock().catch(() => false);
         timer.value = startOrResumeTimer(timer.value, currentMs);
       }
 
