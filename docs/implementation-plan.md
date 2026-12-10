@@ -16,13 +16,14 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
   - Idioma da UI/documentação: `pt-BR`; identificadores de código: inglês.
 
 ### Fora do Escopo da v0.1.0
+
 - Cadastro de receitas, histórico de preparos, favoritos, gerenciamento de listas de presets personalizados, catálogo de métodos, cálculo de custos, timers com múltiplas etapas, autenticação, backend, banco de dados remoto, sincronização entre dispositivos, analytics/rastreamento e IndexedDB.
 
 ## 2. Decisões Aprovadas na Etapa 0
 
 1. **Presets personalizados (Opção A):** manter os presets exatos do protótipo e persistir o último valor personalizado digitado em cada campo (`water`, `coffee`, `ratio`) e no timer (`mins`/`secs`), sem listas gerenciáveis de presets.
 2. **Precedência de defaults vs. últimos valores:**
-   - Quando *"Restaurar últimos valores"* estiver habilitado, os valores utilizados anteriormente prevalecem ao iniciar o app.
+   - Quando _"Restaurar últimos valores"_ estiver habilitado, os valores utilizados anteriormente prevalecem ao iniciar o app.
    - Quando desabilitado, uma nova sessão inicia com os padrões configurados nas Configurações.
    - Em ambos os casos, um timer ou cronômetro em execução, pausado ou em alarme antes de um recarregamento deve ser recuperado normalmente.
 3. **Múltiplas abas na mesma origem:**
@@ -38,54 +39,64 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 
 ## 3. Matriz de Rastreabilidade
 
-| Requisito / Referência | Origem | Tarefa |
-| :--- | :--- | :--- |
-| Stack, scripts, TypeScript strict, CI (`npm ci`), docs | `AGENTS.md` §2, §6, §7 | T1 |
-| Fórmulas puras, decimais pt-BR, presets, máquina de estados timer/cronômetro, relógio injetável | `AGENTS.md` §3, Protótipo v9 | T2 |
-| Persistência versionada (`localStorage`), migração da chave legada `horaCafe`, áudio/vibração repetitivos, Wake Lock, multi-aba | `AGENTS.md` §3, §4 | T3 |
-| Tela principal C+B compacta (`100dvh`), temas claro/escuro/sistema, seletores lado a lado, dropdown no visor, acessibilidade 44px/AA | `AGENTS.md` §3, Protótipo v9 | T4 |
-| Configurações (defaults, som, teste de som, vibração, Wake Lock, instalar, restaurar padrões) e Sobre (padrão Hora de Lavar + Web Share) | `AGENTS.md` §4, §5 | T5 |
-| Identidade visual (xícara + relógio), ícones PWA/Apple/favicon, OG `1200×630`, Twitter Cards, Workbox offline e atualização segura | `AGENTS.md` §5 | T6 |
-| 100% cobertura domínio, E2E multi-viewport (`320×568` a `1440×900`), offline/update, auditoria e roteiro manual Android/iOS | `AGENTS.md` §6 | T7 |
-| Homologação local e preview autorizado | `AGENTS.md` §7, §8 | T8 |
-| Tag `v0.1.0`, GitHub Release, deploy Vercel e smoke test (mediante autorização expressa) | `AGENTS.md` §7, §8 | T9 |
+| Requisito / Referência                                                                                                                   | Origem                       | Tarefa |
+| :--------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- | :----- |
+| Stack, scripts, TypeScript strict, CI (`npm ci`), docs                                                                                   | `AGENTS.md` §2, §6, §7       | T1     |
+| Fórmulas puras, decimais pt-BR, presets, máquina de estados timer/cronômetro, relógio injetável                                          | `AGENTS.md` §3, Protótipo v9 | T2     |
+| Persistência versionada (`localStorage`), migração da chave legada `horaCafe`, áudio/vibração repetitivos, Wake Lock, multi-aba          | `AGENTS.md` §3, §4           | T3     |
+| Tela principal C+B compacta (`100dvh`), temas claro/escuro/sistema, seletores lado a lado, dropdown no visor, acessibilidade 44px/AA     | `AGENTS.md` §3, Protótipo v9 | T4     |
+| Configurações (defaults, som, teste de som, vibração, Wake Lock, instalar, restaurar padrões) e Sobre (padrão Hora de Lavar + Web Share) | `AGENTS.md` §4, §5           | T5     |
+| Identidade visual (xícara + relógio), ícones PWA/Apple/favicon, OG `1200×630`, Twitter Cards, Workbox offline e atualização segura       | `AGENTS.md` §5               | T6     |
+| 100% cobertura domínio, E2E multi-viewport (`320×568` a `1440×900`), offline/update, auditoria e roteiro manual Android/iOS              | `AGENTS.md` §6               | T7     |
+| Homologação local e preview autorizado                                                                                                   | `AGENTS.md` §7, §8           | T8     |
+| Tag `v0.1.0`, GitHub Release, deploy Vercel e smoke test (mediante autorização expressa)                                                 | `AGENTS.md` §7, §8           | T9     |
 
 ## 4. Tarefas Incrementais
 
 ### T1 — Fundação do projeto, qualidade e documentação viva
+
 - **Escopo:** Inicializar `package.json`, TypeScript (`tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`), Vite, ESLint, Prettier, Vitest, Playwright, CI (`.github/workflows/ci.yml` com Node LTS e `npm ci`), `docs/architecture.md`, `README.md`, `CHANGELOG.md`, `LICENSE`.
 - **Critérios de aceitação:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:run` e `npm run build` aprovados; protótipo intacto.
 
 ### T2 — Domínio puro e testes unitários (100% cobertura)
+
 - **Escopo:** `src/domain/` sem dependência de DOM com relógio injetável: `calculator.ts`, `presets.ts`, `timer.ts`, `stopwatch.ts`, `settings.ts`, `storageSchema.ts` (incluindo migração segura da chave legada `horaCafe`).
 - **Critérios de aceitação:** 100% de cobertura (statements, branches, functions, lines) em `src/domain/`; tratamento explícito de entradas inválidas, salto negativo/positivo do relógio do sistema e bloqueio de alteração de duração em execução sem reinício explícito.
 
 ### T3 — Serviços de infraestrutura, persistência, multi-aba e stores Pinia
+
 - **Escopo:** `storageService`, `audioService` (Web Audio repetitivo + teste de som + fallback se autoplay bloqueado), `vibrationService`, `wakeLockService`, `tabSyncService` (eleição de líder/heartbeat + propagação de parada), e stores Pinia (`calculatorStore`, `clockStore`, `settingsStore`).
 - **Critérios de aceitação:** Cobertura unitária robusta com simulação de falhas de APIs, corrupção de armazenamento e sincronização entre abas; nenhuma escrita em `localStorage` a cada tick.
 
 ### T4 — Interface principal fiel ao protótipo (Combinação C+B)
+
 - **Escopo:** Implementação da tela principal em Vue 3 preservando visual, cores, tipografia, alvos 44 px, layout compacto `100dvh`, abas `Café`/`Água`/`Proporção`, `Timer`/`Cronômetro`, `<select>` sobreposto ao visor, controles por ícones Lucide/SVG locais, banner de alarme e temas `light`/`dark`/`system`. Acesso discreto a Configurações/Sobre sem poluir a tela principal.
 - **Critérios de aceitação:** Comparação visual por screenshots contra `docs/reference/hora-do-cafe-v9.html`; ausência de rolagem desnecessária nas resoluções padrão; navegação por teclado e contraste WCAG AA.
 
 ### T5 — Telas auxiliares: Configurações e Sobre
+
 - **Escopo:** Tela/modal de Configurações e tela Sobre padronizada com Hora de Lavar (autoria, licença MIT, privacidade, tecnologias, instalação, projetos relacionados, compartilhamento Web Share + copiar link, apoio Pix local com QR Code). Confirmação explícita ao restaurar padrões.
 - **Critérios de aceitação:** Preferências persistidas em tempo real; cancelamento de compartilhamento tratado silenciosamente; nenhum link quebrado ou placeholder.
 
 ### T6 — Identidade visual, PWA, offline e metadados SEO/OG
+
 - **Escopo:** Proposta de arte xícara + relógio para aprovação, geração de ícones (`192`, `512`, `maskable`, `apple-touch-icon-180`, `favicon.svg`) e `og-image.png` (`1200×630`), `vite-plugin-pwa` (`generateSW`, `registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false`), guarda contra atualização durante timer/cronômetro/alarme ativos, metadados estáticos em `index.html` e `vercel.json`.
 - **Critérios de aceitação:** Build gera SW/manifest válidos; tags OG/Twitter/canonical presentes no HTML estático gerado em `dist/index.html`.
 
 ### T7 — Suíte E2E, auditoria, acessibilidade e roteiro mobile
+
 - **Escopo:** Testes Playwright nas resoluções `320×568`, `360×640`, `390×844`, `412×915`, `768×1024`, `1440×900`, fluxos offline e atualização PWA entre builds, migração de `horaCafe`, múltiplas abas, `npm audit --omit=dev`, revisão em passagem separada e criação de `docs/manual-qa-mobile.md`.
 - **Critérios de aceitação:** Todos os checks e E2E verdes após a edição final; auditoria sem pendências críticas sem justificativa.
 
 ### T8 — Homologação local e preview
+
 - **Escopo:** Apresentação da versão local/preview (se autorizado) e validação manual em Android/iOS.
 
 ### T9 — Release `v0.1.0`
+
 - **Escopo:** Mediante autorização expressa: preparação do repositório remoto `marrcandre/hora-do-cafe`, merge/tag anotada `v0.1.0`, GitHub Release, deploy Vercel `hora-do-cafe`, smoke test e conferência real de prévia de compartilhamento.
 
 ## 5. Estratégia de Rollback
+
 - **Em desenvolvimento:** commits atômicos por tarefa na branch `feat/v0.1.0-mvp`, revertíveis via `git revert` sem reescrever histórico.
 - **Em produção:** reversão instantânea para o deployment anterior na Vercel e correção via patch semântico (`v0.1.1`); Service Worker versionado com limpeza segura de caches antigos.
