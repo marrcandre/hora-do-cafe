@@ -59,6 +59,7 @@
 - **Build e recursos:** Workbox gerou `dist/sw.js`, runtime e manifest; precache de 17 entradas (1.293,98 KiB). HTML estático, ícones locais (192, 512, maskable 512 e Apple 180) e `og-image.png` 1200 × 630 conferidos em `dist/`.
 - **Evidências:** fluxo e capturas offline/atualização em `docs/qa/t7/`; tela principal em `docs/qa/t4/screenshots/`; Configurações e Sobre em `docs/qa/t5/screenshots/`. Os 32 arquivos de evidência T4/T5 foram restaurados e conferidos por SHA-256 depois das rodadas E2E.
 - **Limitações:** WebKit não iniciou porque o host não tem `libicu74`. Não houve QA manual em aparelhos Android/iOS nem desktop; o roteiro está em `docs/manual-qa-mobile.md`. A URL `https://hora-do-cafe.vercel.app` serve outro aplicativo, e o repositório pretendido não está acessível; canonical, URLs OG absolutas e imagem Twitter seguem ausentes até confirmação de domínio HTTPS. Ações públicas, deploy e publicação continuam pendentes.
+- **Commits locais:** `4fbbedd` (T5), `1b22a49` (T6), `209b183` (fechamento T7). Preview do build de produção está ativo em `http://127.0.0.1:4173/` e respondeu HTTP 200 para a homologação visual.
 - **Estado:** T1–T7 concluídas conforme os critérios e limitações registradas; a homologação final da candidata pelo responsável é o próximo ponto de aprovação. T8/T9 não foram iniciadas; sem push, merge, tag, release ou publicação.
 
 ### 2026-12-10 — Etapa 0 e Baseline
