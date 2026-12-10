@@ -14,6 +14,8 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Service worker Workbox com precache do app shell, limpeza de caches antigos e atualização explícita após timer, cronômetro e alarme ficarem inativos; cabeçalhos CSP e de segurança em `vercel.json`.
 - Metadados Open Graph/Twitter estáticos básicos. URL canônica e URLs absolutas de imagem/compartilhamento aguardam confirmação do endereço público correto.
 - QA E2E da T7 em Chromium e Firefox, fluxos offline e atualização real do Service Worker, isolamento do CacheStorage entre testes, foco entre telas e contraste das telas auxiliares; roteiro manual também cobre desktop.
+- Metadado estático `twitter:card=summary_large_image`, independente da confirmação do host público.
+- Teste que confirma `package.json` como fonte única da versão exibida pela aplicação.
 - Estrutura inicial do projeto (Vue 3, Vite, TypeScript strict, Pinia, Lucide, Vitest, Playwright, ESLint, Prettier e workflow de CI).
 - Documentação viva inicial (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/implementation-plan.md`, `docs/progress.md`, `LICENSE`).
 - Camada de domínio puro (`src/domain/`) com calculadora, presets, timer, cronômetro, preferências, schema versionado e migração legada (`horaCafe`), com 100% de cobertura unitária.
@@ -29,3 +31,4 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Alternância rápida de tema permite retornar ao modo sistema.
 - Fechar o aviso de uma atualização pendente apenas o adia enquanto as contagens estão ativas; ele reaparece quando a aplicação fica segura para atualizar.
 - Contraste do rótulo das telas auxiliares no tema escuro e foco visível/gerenciado ao entrar e voltar de Configurações e Sobre.
+- Versão da aplicação não pode mais ser sobrescrita por `VITE_APP_VERSION`, evitando divergência de `package.json`.

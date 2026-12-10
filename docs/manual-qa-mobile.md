@@ -1,11 +1,11 @@
 # Guia de QA manual em Android, iOS e desktop
 
-Este roteiro complementa os testes automatizados em Chromium/Firefox e a emulação Playwright. Execute os fluxos em aparelhos Android/iOS reais e em um desktop antes da publicação. Nenhum item manual foi executado nesta sessão; não havia aparelhos móveis nem endereço HTTPS público confirmado.
+Este roteiro complementa os testes automatizados em Chromium, Firefox e Playwright WebKit em container. O WebKit automatizado não equivale ao Safari nem valida iOS. Execute os fluxos em aparelhos Android/iOS reais e em um desktop antes da publicação. Nenhum item manual foi executado nesta sessão; não havia aparelhos móveis nem endereço HTTPS público confirmado.
 
 ## Preparação
 
 - Registre modelo do aparelho ou sistema operacional, navegador e data do teste.
-- Use uma build recente, entregue por HTTPS ou servida em localhost no próprio aparelho. Um endereço HTTP da rede local não é contexto seguro para service worker em muitos navegadores.
+- Use uma build recente, entregue por HTTPS ou servida em localhost no próprio aparelho. Um endereço HTTP da rede local não é contexto seguro para service worker em muitos navegadores. Para validar instalação e Service Worker em um aparelho físico, use um preview HTTPS somente após autorização específica; nenhum deployment foi feito nesta etapa.
 - Comece com dados do site limpos; carregue o app online e aguarde terminar a primeira carga antes de desligar a rede.
 
 ## Android — Chrome

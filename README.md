@@ -4,7 +4,7 @@
 
 Aplicação web mobile-first e local-first para cálculo de proporções de café e água, acompanhada de timer regressivo e cronômetro independentes.
 
-## Recursos implementados até T6
+## Recursos implementados
 
 - **Calculadora de preparo:** modos Café, Água e Proporção com presets do protótipo e valores personalizados.
 - **Timer e cronômetro independentes:** cálculo baseado em timestamps, preservação ao alternar abas, recuperação após recarregamento e alarme contínuo com respeito às preferências de som/vibração e Wake Lock.
@@ -59,6 +59,9 @@ npm run dev
 - [Evidências visuais e E2E da T5](docs/qa/t5/README.md)
 - [Evidências de identidade e PWA da T6](docs/qa/t6/README.md)
 - [Evidências de QA da T7](docs/qa/t7/README.md)
+- [Relatório de prontidão e homologação da T8](docs/qa/t8/README.md)
+- [Checklist de publicação da v0.1.0](docs/release-checklist-v0.1.0.md)
+- [Proposta de release notes da v0.1.0](docs/release-notes-v0.1.0-proposal.md)
 - [Guia manual Android/iOS/desktop](docs/manual-qa-mobile.md)
 - [Protótipo aprovado](docs/reference/hora-do-cafe-v9.html)
 

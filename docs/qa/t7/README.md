@@ -12,7 +12,7 @@
 
 ## Navegadores
 
-`npm run test:e2e:cross-browser` executou os 24 testes completos: 12 em Chromium e 12 em Firefox. O teste PWA remove os registros de Service Worker e caches ao terminar para não contaminar outras specs. WebKit foi baixado, mas não pôde ser iniciado porque o host não tem `libicu74`, exigido pelo build Playwright disponível. A homologação manual em Android, iOS e desktop continua pendente e está detalhada em `docs/manual-qa-mobile.md`.
+`npm run test:e2e:cross-browser` executou os 24 testes completos: 12 em Chromium e 12 em Firefox. O teste PWA remove os registros de Service Worker e caches ao terminar para não contaminar outras specs. Na execução da T7, WebKit foi baixado, mas não pôde ser iniciado no host Manjaro por dependências de sistema ausentes, incluindo `libicu74`. Essa limitação automatizada foi resolvida na T8 com a imagem oficial Playwright isolada; os 12 E2E passaram em WebKit. Isso não valida Safari/iOS. A homologação manual em Android, iOS e desktop continua pendente e está detalhada em `docs/manual-qa-mobile.md` e no [relatório T8](../t8/README.md).
 
 ## URLs de compartilhamento
 
@@ -23,6 +23,6 @@ O arquivo `public/og-image.png` está pronto e tem 1200 × 630. O endereço HTTP
 - Node `v24.24.0`, npm `11.21.3`; `npm ci`, `npm ls --depth=0`, `npm run check` e `git diff --check` passaram.
 - Vitest: 87 testes em 18 arquivos; domínio em 100% de statements, branches, funções e linhas. Serviços: 90,57% / 85,04% / 92,85% / 91,63%; store: 87,17% / 74,86% / 100% / 90,07%; global: 91,55% / 87,95% / 96,27% / 92,95% (na mesma ordem).
 - E2E: 24/24 em Chromium e Firefox. Build: 17 entradas de precache (1.293,98 KiB), `dist/sw.js`, runtime Workbox e manifest.
-- Auditoria: zero vulnerabilidades em produção; 7 advisories moderados em dependências de desenvolvimento, com correções propostas pelo npm que exigem downgrade breaking do `vite-plugin-pwa`.
+- Auditoria: zero vulnerabilidades em produção; 7 pacotes de desenvolvimento afetados por 5 advisories GHSA moderados, sem correção compatível de baixo risco identificada. As soluções sugeridas pelo npm exigem downgrades breaking.
 - Revisão independente de correção funcional/PWA e acessibilidade confirmou as correções de atualização, contraste (5,32:1) e foco sem achados adicionais.
 - WebKit indisponível por falta de `libicu74`; QA manual em Android, iOS e desktop segue pendente. Nenhum desses testes manuais foi considerado aprovado por emulação.
