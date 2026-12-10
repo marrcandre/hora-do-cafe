@@ -7,8 +7,8 @@
 | Etapa 0 — Análise e Planejamento       | Concluída                    | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura |
 | T1 — Fundação, qualidade e docs        | Concluída                    | Fundação criada, `@lucide/vue`, `npm run check` e `npm audit --omit=dev` aprovados                   |
 | T2 — Domínio puro (100% cobertura)     | Concluída                    | 6 módulos em `src/domain/`, 25 testes unitários, 100% statements/branches/functions/lines            |
-| T3 — Serviços, persistência e stores   | Em andamento                 | —                                                                                                    |
-| T4 — Interface principal C+B           | Pendente                     | —                                                                                                    |
+| T3 — Serviços, persistência e stores   | Concluída                    | 5 serviços + `appStore.ts`, 40 testes passando, 92,55% linhas globais / 100% domínio                 |
+| T4 — Interface principal C+B           | Em andamento                 | —                                                                                                    |
 | T5 — Configurações e Sobre             | Aguardando homologação de T4 | —                                                                                                    |
 | T6 — Identidade, PWA, offline e SEO/OG | Aguardando homologação de T4 | —                                                                                                    |
 | T7 — E2E, auditoria e QA mobile        | Aguardando T5–T6             | —                                                                                                    |
@@ -53,3 +53,15 @@
 - **Evidências:** `npm run check` aprovado; `vitest run --coverage`: `5 passed (25 tests)` e **100% Statements / 100% Branches / 100% Functions / 100% Lines** em todo `src/domain/`.
 - **Revisão técnica (passagem própria separada — limitação: sem agente revisor independente):** verificado zero imports de DOM/Vue/storage em `src/domain/`, ausência de `any`, invariantes de relógio e cobertura integral sem testes artificiais.
 - **Próximo passo:** Executar T3 (serviços de infraestrutura, persistência, áudio/vibração/WakeLock, sincronização multi-aba e stores Pinia).
+
+### 2026-12-10 — T3: Serviços de infraestrutura, persistência, multi-aba e stores Pinia
+
+- **Arquivos criados:** `src/services/storageService.ts`, `src/services/audioService.ts`, `src/services/vibrationService.ts`, `src/services/wakeLockService.ts`, `src/services/tabSyncService.ts`, `src/stores/appStore.ts`, e testes `tests/unit/services/storageService.test.ts`, `tests/unit/services/audioService.test.ts`, `tests/unit/services/vibrationAndWakeLock.test.ts`, `tests/unit/services/tabSyncService.test.ts`, `tests/unit/stores/appStore.test.ts`.
+- **Decisões e achados:**
+  - `TabSyncService` coordena múltiplas abas via `BroadcastChannel("hora-do-cafe-sync")`, eventos `storage` e lease temporal (`horaDoCafe:alarmLease`, TTL 4s), evitando alarmes sonoros/vibratórios duplicados e garantindo transferência de liderança quando a aba líder é fechada.
+  - Durante os testes multi-aba, foi detectada e corrigida uma condição de corrida onde `persistAndNotify()` era chamado antes da aquisição de lease pela aba que detectou o vencimento do timer, além de garantir liberação explícita do lease em `TabSyncService.stop()`.
+  - `VibrationService` repete o padrão vibratório enquanto o alarme estiver ativo até parada explícita.
+  - Persistência ocorre exclusivamente em transições de estado e configurações, nunca a cada tick.
+- **Evidências:** `npm run check` aprovado (`10 passed, 40 tests`; `domain` 100%, `services` 90,9% linhas, `appStore.ts` 87,28% linhas; `vite build` em 129ms).
+- **Revisão técnica (passagem própria separada — limitação: sem agente revisor independente):** verificada resiliência a falhas de `localStorage`, autoplay bloqueado, ausência de `WakeLock`/`vibrate`, e preservação de contagens ativas ao restaurar padrões.
+- **Próximo passo:** Executar T4 (interface principal C+B fiel ao protótipo v9 e validação visual).
