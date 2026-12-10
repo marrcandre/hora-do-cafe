@@ -46,6 +46,7 @@ npm run dev
 - `npm run test:run` — suíte unitária Vitest
 - `npm run test:coverage` — suíte unitária com cobertura
 - `npm run test:e2e` — build + suíte E2E Playwright
+- `npm run test:e2e:cross-browser` — suíte E2E completa em Chromium e Firefox (instale os browsers com `npx playwright install chromium firefox`)
 - `npm run check` — executa todas as verificações obrigatórias
 
 ## Documentação
@@ -57,6 +58,8 @@ npm run dev
 - [Evidências visuais e E2E da T4](docs/qa/t4/README.md)
 - [Evidências visuais e E2E da T5](docs/qa/t5/README.md)
 - [Evidências de identidade e PWA da T6](docs/qa/t6/README.md)
+- [Evidências de QA da T7](docs/qa/t7/README.md)
+- [Guia manual Android/iOS/desktop](docs/manual-qa-mobile.md)
 - [Protótipo aprovado](docs/reference/hora-do-cafe-v9.html)
 
 ## Licença

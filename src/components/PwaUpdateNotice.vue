@@ -3,8 +3,8 @@ import { computed } from "vue";
 import type { PwaUpdateManager } from "../services/pwaUpdateManager";
 
 const props = defineProps<{ manager: PwaUpdateManager }>();
-const { needRefresh, offlineReady, canApplyUpdate, isUpdating, updateError } = props.manager;
-const isVisible = computed(() => needRefresh.value || offlineReady.value || updateError.value);
+const { needRefresh, offlineReady, isVisible, canApplyUpdate, isUpdating, updateError } =
+  props.manager;
 
 const message = computed(() => {
   if (updateError.value) {

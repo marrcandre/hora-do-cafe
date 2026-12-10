@@ -152,7 +152,7 @@ async function copyShareLink(): Promise<void> {
     <article class="aux-content about-article">
       <header class="aux-heading">
         <p class="eyebrow">SOBRE O PROJETO</p>
-        <h1>{{ appConfig.name }}</h1>
+        <h1 id="aboutTitle" tabindex="-1">{{ appConfig.name }}</h1>
         <p class="about-lead">{{ appConfig.slogan }}</p>
       </header>
 

@@ -1,4 +1,4 @@
-import { computed, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
+import { computed, ref, watch, type ComputedRef, type InjectionKey, type Ref } from "vue";
 import type { TimerStatus } from "../domain/timer";
 import type { StopwatchStatus } from "../domain/stopwatch";
 import { canApplyUpdate } from "../domain/updatePolicy";
@@ -22,6 +22,7 @@ export interface PwaSessionStatus {
 export interface PwaUpdateManager {
   needRefresh: Ref<boolean>;
   offlineReady: Ref<boolean>;
+  isVisible: ComputedRef<boolean>;
   canApplyUpdate: ComputedRef<boolean>;
   isUpdating: Ref<boolean>;
   updateError: Ref<boolean>;
@@ -37,14 +38,25 @@ export function createPwaUpdateManager(
 ): PwaUpdateManager {
   const needRefresh = ref(false);
   const offlineReady = ref(false);
+  const dismissed = ref(false);
   const isUpdating = ref(false);
   const updateError = ref(false);
+  const isVisible = computed(
+    () => !dismissed.value && (needRefresh.value || offlineReady.value || updateError.value),
+  );
   const canApply = computed(() => {
     const status = getStatus();
     return (
       needRefresh.value && canApplyUpdate(status.timer, status.stopwatch) && !isUpdating.value
     );
   });
+  watch(
+    canApply,
+    (available) => {
+      if (available) dismissed.value = false;
+    },
+    { flush: "sync" },
+  );
 
   let updateServiceWorker: (reloadPage: boolean) => Promise<void> = async () => {};
   try {
@@ -53,12 +65,15 @@ export function createPwaUpdateManager(
       onNeedRefresh() {
         needRefresh.value = true;
         offlineReady.value = false;
+        dismissed.value = false;
       },
       onOfflineReady() {
         offlineReady.value = true;
+        dismissed.value = false;
       },
       onRegisterError() {
         updateError.value = true;
+        dismissed.value = false;
       },
     });
   } catch {
@@ -81,7 +96,7 @@ export function createPwaUpdateManager(
   }
 
   function dismiss(): void {
-    needRefresh.value = false;
+    dismissed.value = true;
     offlineReady.value = false;
     updateError.value = false;
   }
@@ -89,6 +104,7 @@ export function createPwaUpdateManager(
   return {
     needRefresh,
     offlineReady,
+    isVisible,
     canApplyUpdate: canApply,
     isUpdating,
     updateError,

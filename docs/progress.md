@@ -2,18 +2,18 @@
 
 ## Status Geral
 
-| Etapa / Tarefa                         | Status                          | Observações                                                                                                   |
-| :------------------------------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------ |
-| Etapa 0 — Análise e Planejamento       | Concluída                       | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
-| T1 — Fundação, qualidade e docs        | Concluída                       | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
-| T2 — Domínio puro (100% cobertura)     | Concluída                       | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
-| T3 — Serviços, persistência e stores   | Concluída com correções         | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
-| T4 — Interface principal C+B           | Homologada manualmente          | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
-| T5 — Configurações e Sobre             | Concluída                       | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
-| T6 — Identidade, PWA, offline e SEO/OG | Concluída com pendência externa | Opção C escolhida; canonical e URLs absolutas aguardam domínio HTTPS confirmado                               |
-| T7 — E2E, auditoria e QA mobile        | Em andamento                    | Validar offline/atualizações, acessibilidade e seis resoluções; revisão independente autorizada               |
-| T8 — Homologação final                 | Aguardando aprovação pós-T7     | Não iniciar sem autorização expressa                                                                          |
-| T9 — Release v0.1.0                    | Pendente de autorização         | Sem push, merge, tag, deploy ou publicação                                                                    |
+| Etapa / Tarefa                         | Status                            | Observações                                                                                                   |
+| :------------------------------------- | :-------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| Etapa 0 — Análise e Planejamento       | Concluída                         | Aprovada em 2026-12-10; repositórios `hora-de-lavar` e `julib` inspecionados em modo somente leitura          |
+| T1 — Fundação, qualidade e docs        | Concluída                         | Baseline refeita sob Node 24; lint, formato, tipos, unitários, cobertura, build e audit de produção aprovados |
+| T2 — Domínio puro (100% cobertura)     | Concluída                         | 6 módulos em `src/domain/`; 100% em linhas, funções, branches e statements                                    |
+| T3 — Serviços, persistência e stores   | Concluída com correções           | Falhas de storage, eleição multi-aba, parada remota, Wake Lock e corrida de áudio cobertas por regressões     |
+| T4 — Interface principal C+B           | Homologada manualmente            | Aprovação registrada em 2026-12-10; evidências preservadas em `docs/qa/t4/`                                   |
+| T5 — Configurações e Sobre             | Concluída                         | Revisão independente corrigida; 77 unitários, 7 E2E, build e audit de produção aprovados                      |
+| T6 — Identidade, PWA, offline e SEO/OG | Concluída com pendência externa   | Opção C escolhida; canonical e URLs absolutas aguardam domínio HTTPS confirmado                               |
+| T7 — E2E, auditoria e QA               | Concluída com limitações externas | 24/24 E2E Chromium/Firefox; WebKit indisponível no host; QA manual Android/iOS/desktop pendente               |
+| T8 — Homologação final                 | Aguardando aprovação pós-T7       | Não iniciar sem autorização expressa                                                                          |
+| T9 — Release v0.1.0                    | Pendente de autorização           | Sem push, merge, tag, deploy ou publicação                                                                    |
 
 ---
 
@@ -45,7 +45,21 @@
 - **Segurança:** `vercel.json` acrescenta CSP sem `unsafe-inline`, proteção contra framing e sniffing, política de referrer e revalidação para `sw.js` e manifest. Revisar cabeçalhos em implantação fica para a etapa autorizada de publicação.
 - **Metadados e pendência:** o HTML estático contém descrição, título, locale, site, tipo Open Graph e título/descrição Twitter. A imagem OG está pronta, mas canonical, `og:url`, `og:image` absoluta e `twitter:image` precisam de um host HTTPS confirmado. O domínio candidato verificado serve outro app e não foi usado.
 - **Validação T6:** `npm run check` sob Node `v24.24.0` passou; 86 testes unitários em 18 arquivos, cobertura do domínio segue 100% nas quatro dimensões e build Vite/Workbox gerou os artefatos PWA. `npm audit --omit=dev` encontrou zero vulnerabilidades.
-- **Próximo passo:** executar QA Playwright ampliado para seis viewports, offline, atualização, sincronização multi-aba e auditoria completa; produzir guia de QA manual Android/iOS e revisão independente antes do relatório final.
+- **Continuidade:** QA ampliado, auditorias, revisão independente e roteiro manual foram concluídos na T7, registrada abaixo.
+
+### 2026-12-10 — T7: QA final, auditoria e revisão independente
+
+- **Validação reproduzível:** em Node `v24.24.0`/npm `11.21.3`, `npm ci` e `npm ls --depth=0` passaram. `npm run check` passou com lint, formatação, typecheck, 87 testes unitários em 18 arquivos e build PWA; `git diff --check` passou.
+- **Cobertura:** domínio continua em 100% de statements, branches, funções e linhas (limiares configurados no Vitest). Serviços: 90,57% / 85,04% / 92,85% / 91,63%; `appStore`: 87,17% / 74,86% / 100% / 90,07%; global: 91,55% / 87,95% / 96,27% / 92,95%, na mesma ordem.
+- **E2E:** `npm run test:e2e:cross-browser` passou em 24/24 testes: 12 Chromium e 12 Firefox. Inclui os seis viewports, temas, cálculos, relógios simultâneos, sincronização/alarme, teclado, contraste, Configurações/Sobre, HTML/manifest, primeira carga offline e atualização do Service Worker. Os testes PWA removem seus registros e caches ao terminar.
+- **Falhas encontradas durante QA:** a primeira execução do `npm run check` parou no Prettier para o teste PWA e o guia manual; após formatar os arquivos, a suíte passou. A primeira rodada cross-browser foi 19/20: no Firefox, a spec PWA deixou um Service Worker modificado aguardando e seu aviso cobriu um botão da spec T5. A spec agora limpa registros e caches no `afterEach`; a rodada final passou 24/24. Testes de regressão também confirmaram inicialmente as falhas de aviso dispensado (PWA), foco de título e contraste (3,58:1), todas corrigidas.
+- **Correções após revisão:** aviso de atualização dispensado durante uma contagem reaparece quando o estado fica seguro; os títulos de Configurações/Sobre recebem foco ao entrar, retornam o foco ao navegar para trás e têm indicador sólido visível de 3 px; o eyebrow escuro passou de 3,58:1 para 5,32:1. O roteiro manual foi ampliado para desktop.
+- **Revisão independente final:** três agentes fizeram revisões somente de leitura em passagens separadas, sem executar testes. A revisão funcional e PWA confirmou a correção do aviso e o isolamento dos testes sem achados adicionais; a revisão de acessibilidade confirmou contraste, foco e checklist desktop sem regressões.
+- **Auditoria de dependências:** `npm audit --omit=dev` encontrou zero vulnerabilidades. `npm audit` completo mantém 7 advisories moderados (glob/minimatch/editorconfig em dependências de desenvolvimento, incluindo workbox-build e ferramentas de teste). A correção proposta pelo npm exige `npm audit fix --force` e rebaixa `vite-plugin-pwa` a 1.1.0; não foi aplicada por ser downgrade breaking incompatível com a stack autorizada.
+- **Build e recursos:** Workbox gerou `dist/sw.js`, runtime e manifest; precache de 17 entradas (1.293,98 KiB). HTML estático, ícones locais (192, 512, maskable 512 e Apple 180) e `og-image.png` 1200 × 630 conferidos em `dist/`.
+- **Evidências:** fluxo e capturas offline/atualização em `docs/qa/t7/`; tela principal em `docs/qa/t4/screenshots/`; Configurações e Sobre em `docs/qa/t5/screenshots/`. Os 32 arquivos de evidência T4/T5 foram restaurados e conferidos por SHA-256 depois das rodadas E2E.
+- **Limitações:** WebKit não iniciou porque o host não tem `libicu74`. Não houve QA manual em aparelhos Android/iOS nem desktop; o roteiro está em `docs/manual-qa-mobile.md`. A URL `https://hora-do-cafe.vercel.app` serve outro aplicativo, e o repositório pretendido não está acessível; canonical, URLs OG absolutas e imagem Twitter seguem ausentes até confirmação de domínio HTTPS. Ações públicas, deploy e publicação continuam pendentes.
+- **Estado:** T1–T7 concluídas conforme os critérios e limitações registradas; a homologação final da candidata pelo responsável é o próximo ponto de aprovação. T8/T9 não foram iniciadas; sem push, merge, tag, release ou publicação.
 
 ### 2026-12-10 — Etapa 0 e Baseline
 

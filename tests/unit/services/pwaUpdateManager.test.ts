@@ -33,6 +33,31 @@ describe("PWA update manager", () => {
     expect(update).toHaveBeenCalledWith(true);
   });
 
+  it("shows a dismissed update again when the active count becomes safe to interrupt", () => {
+    let options: PwaRegistrationOptions | undefined;
+    const statuses = reactive<{ timer: TimerStatus; stopwatch: StopwatchStatus }>({
+      timer: "running",
+      stopwatch: "idle",
+    });
+    const manager = createPwaUpdateManager(
+      (received) => {
+        options = received;
+        return async () => {};
+      },
+      () => statuses,
+    );
+    options?.onNeedRefresh();
+
+    expect(manager.isVisible.value).toBe(true);
+    manager.dismiss();
+    expect(manager.isVisible.value).toBe(false);
+    expect(manager.needRefresh.value).toBe(true);
+
+    statuses.timer = "idle";
+    expect(manager.canApplyUpdate.value).toBe(true);
+    expect(manager.isVisible.value).toBe(true);
+  });
+
   it("announces offline readiness and contains update errors", async () => {
     let options: PwaRegistrationOptions | undefined;
     const update = vi.fn(async () => {

@@ -85,10 +85,12 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 - **Critérios de aceitação técnica atendidos:** Build gera SW, manifest e ícones válidos; Workbox pré-cacheia os recursos locais; atualizações exigem ação explícita e bloqueiam estados de contagem ativos; cabeçalhos Vercel e metadados básicos estão no projeto.
 - **Pendência externa:** canonical e URLs absolutas OG/Twitter exigem um domínio HTTPS confirmado. A candidata `hora-do-cafe.vercel.app` serve outro aplicativo e permanece excluída; não inserir placeholders nem publicar até confirmar o endereço correto.
 
-### T7 — Suíte E2E, auditoria, acessibilidade e roteiro mobile
+### T7 — Suíte E2E, auditoria, acessibilidade e roteiro manual
 
-- **Escopo:** Testes Playwright nas resoluções `320×568`, `360×640`, `390×844`, `412×915`, `768×1024`, `1440×900`, fluxos offline e atualização PWA entre builds, migração de `horaCafe`, múltiplas abas, `npm audit --omit=dev`, revisão em passagem separada e criação de `docs/manual-qa-mobile.md`.
+- **Escopo:** Testes Playwright nas resoluções `320×568`, `360×640`, `390×844`, `412×915`, `768×1024`, `1440×900`, fluxos offline e atualização PWA entre builds, migração de `horaCafe`, múltiplas abas, `npm audit --omit=dev`, revisão em passagem separada e roteiro manual para Android, iOS e desktop em `docs/manual-qa-mobile.md`.
 - **Critérios de aceitação:** Todos os checks e E2E verdes após a edição final; auditoria sem pendências críticas sem justificativa.
+- **Resultado:** Concluída; `npm run check` passou e os E2E completos passaram em Chromium e Firefox (24/24). `docs/progress.md` registra as métricas e evidências.
+- **Limitações registradas:** Playwright WebKit não iniciou por ausência da biblioteca do sistema `libicu74`; testes manuais em dispositivos móveis e desktop ainda dependem de execução pelo responsável. A auditoria completa mantém 7 advisories moderados apenas em dependências de desenvolvimento; produção tem zero vulnerabilidades.
 
 ### T8 — Homologação local e preview
 
@@ -113,5 +115,5 @@ O plano original e as decisões aprovadas permanecem como referência. Após a a
 - **Wake Lock e áudio:** invalidar solicitações obsoletas e liberar sentinelas tardias; invalidar também continuidades de saída de alarme quando a store parar ou o alarme for encerrado.
 - **T4:** concluir UI C+B com o protótipo v9 como referência, seis viewports, temas claro/escuro/sistema, campos personalizados, contagens independentes, acessibilidade básica, E2E e screenshots. Configurações e Sobre permanecem para T5; não manter controles sem ação.
 - **Homologação T4:** aprovada manualmente por Marco em 2026-12-10; a validação já registrada e as evidências em `docs/qa/t4/` ficam preservadas.
-- **T5–T7:** continuidade autorizada; T5 implementada e commitada, a identidade foi escolhida na T6 e a validação ampla, revisão independente e QA mobile seguem na T7. A aprovação final após T7 é um ponto de parada antes de T8/T9. Endereço público e repositório definitivo permanecem pendentes: a URL candidata serve outro aplicativo e o repositório pretendido ainda não está acessível.
+- **T5–T7:** continuidade autorizada; T5 e T6 foram concluídas e commitadas, a identidade C foi aprovada, e a T7 foi validada em Chromium/Firefox e revisada por agentes independentes. A candidata local será submetida à homologação final antes de qualquer novo trabalho. Endereço público e repositório definitivo permanecem pendentes: a URL candidata serve outro aplicativo e o repositório pretendido ainda não está acessível.
 - **Validação:** cobertura de domínio 100% em todas as dimensões; testes críticos de serviços/stores sem impor cobertura artificial aos adaptadores. Auditar dependências de produção, preservar e registrar advisories somente de desenvolvimento se não houver necessidade técnica para atualização.

@@ -11,13 +11,14 @@
     "build": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json --pretty && vue-tsc --noEmit -p tsconfig.node.json --pretty",
-    "lint": "eslint \"src/**/*.{ts,vue}\" \"tests/**/*.ts\" vite.config.ts eslint.config.js playwright.config.ts",
-    "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\" \"*.json\" \"*.md\" \"docs/*.md\" index.html vite.config.ts eslint.config.js playwright.config.ts",
-    "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\" \"*.json\" \"*.md\" \"docs/*.md\" index.html vite.config.ts eslint.config.js playwright.config.ts",
+    "lint": "eslint \"src/**/*.{ts,vue}\" \"tests/**/*.ts\" vite.config.ts eslint.config.js \"playwright*.config.ts\"",
+    "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\" \"*.json\" \"*.md\" \"docs/*.md\" index.html vite.config.ts eslint.config.js \"playwright*.config.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\" \"*.json\" \"*.md\" \"docs/*.md\" index.html vite.config.ts eslint.config.js \"playwright*.config.ts\"",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && playwright test",
+    "test:e2e:cross-browser": "npm run build && playwright test --config playwright.cross-browser.config.ts",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run build"
   },
   "dependencies": {

@@ -16,6 +16,7 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 4. **`src/composables/`, `src/components/`, `src/views/` (Interface):**
    - Componentes Vue 3 em `<script setup lang="ts">` seguindo a paleta C+B e layout compacto do protótipo [`docs/reference/hora-do-cafe-v9.html`](reference/hora-do-cafe-v9.html).
    - As telas auxiliares de Configurações e Sobre usam largura editorial responsiva e rolagem natural; a tela principal permanece compacta.
+   - Ao navegar por Configurações e Sobre, o foco vai ao título da tela e retorna ao controle de navegação correspondente. O título mantém indicador de foco visível.
 5. **`src/config/`:**
    - Metadados institucionais (`app.ts`, `author.ts`, projetos relacionados).
 
@@ -62,6 +63,7 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 - `vite-plugin-pwa` usa Workbox `generateSW` com `registerType: "prompt"`, `skipWaiting: false`, `clientsClaim: false` e limpeza de caches obsoletos. O build atual pré-cacheia o HTML, JavaScript, CSS, manifest, favicon e ícones; após a primeira instalação completa, o app shell e esses recursos locais podem ser servidos offline.
 - A aplicação não usa CDN, fontes externas ou áudio externo. O QR Pix é gerado localmente e não depende de rede. A disponibilidade offline ainda depende de a primeira carga ter terminado e o navegador manter os caches.
 - Quando há nova versão, a interface só oferece atualização explícita depois que timer e cronômetro estiverem inativos. Timer em execução, pausado ou em alarme, e cronômetro em execução ou pausado bloqueiam a ação. A condição lê o estado da store, sincronizado entre abas pelos mecanismos descritos na seção 4; em modo degradado sem sincronização, outra aba não pode ser observada com garantia.
+- Fechar o aviso de atualização durante uma contagem só o oculta temporariamente: o Service Worker continua aguardando e o aviso reaparece quando todas as contagens ficam inativas.
 - Fechar o aviso adia a atualização; não força `skipWaiting` nem recarrega a página. Se a pessoa fechar todas as abas, o ciclo normal do service worker pode ativar a versão aguardando quando não houver clientes antigos.
 - `vercel.json` define CSP sem `unsafe-inline`, proteção contra framing, MIME sniffing, política de referenciador e revalidação de `sw.js`/manifest. O CSP permite imagens `data:` para exibir o QR gerado localmente.
 - A imagem `public/og-image.png` tem 1200 × 630. O HTML inicial contém título, descrição, tipo, site e locale Open Graph e título/descrição Twitter. `og:url`, `og:image` absoluto, `twitter:image` e canonical não são emitidos até haver um domínio HTTPS confirmado; a URL atualmente candidata atende outro aplicativo.

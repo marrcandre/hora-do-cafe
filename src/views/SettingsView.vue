@@ -148,7 +148,7 @@ function restoreDefaults(): void {
     <div class="aux-content">
       <div class="aux-heading">
         <p class="eyebrow">PREFERÊNCIAS</p>
-        <h1>Configurações</h1>
+        <h1 id="settingsTitle" tabindex="-1">Configurações</h1>
         <p>Personalize esta aplicação neste dispositivo.</p>
       </div>
 

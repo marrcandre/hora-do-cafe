@@ -516,6 +516,12 @@ main.aux-shell {
   margin: 0;
 }
 
+.aux-heading h1:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
 .aux-heading > p:last-child {
   color: var(--muted);
   margin: 8px 0 0;
@@ -555,6 +561,10 @@ main.aux-shell {
 
 html[data-theme="dark"] .field-error {
   color: #ffb2a9;
+}
+
+html[data-theme="dark"] .aux-heading .eyebrow {
+  color: #b57f58;
 }
 
 .duration-inputs {

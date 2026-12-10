@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, onUnmounted, ref, toRef } from "vue";
+import { computed, inject, nextTick, onMounted, onUnmounted, ref, toRef, watch } from "vue";
 import { Coffee, Info, Monitor, Moon, MoreHorizontal, Settings, Sun } from "@lucide/vue";
 import CalculatorCard from "./components/CalculatorCard.vue";
 import ClockCard from "./components/ClockCard.vue";
@@ -22,6 +22,7 @@ const pwaUpdateManager = createPwaUpdateManager(registerPwa, () => ({
 }));
 const activeView = ref<"main" | "settings" | "about">("main");
 const aboutReturnView = ref<"main" | "settings">("main");
+const focusTargetAfterNavigation = ref<string | null>(null);
 
 const themeLabel = computed(() => {
   const preference = store.settings.theme;
@@ -38,8 +39,35 @@ function handleVisibilityOrFocus(): void {
 
 function openAbout(from: "main" | "settings"): void {
   aboutReturnView.value = from;
+  focusTargetAfterNavigation.value = "aboutTitle";
   activeView.value = "about";
 }
+
+function openSettingsView(): void {
+  focusTargetAfterNavigation.value = "settingsTitle";
+  activeView.value = "settings";
+}
+
+function closeSettingsView(): void {
+  focusTargetAfterNavigation.value = "appMenu";
+  activeView.value = "main";
+}
+
+function closeAboutView(): void {
+  focusTargetAfterNavigation.value =
+    aboutReturnView.value === "settings" ? "settingsAbout" : "appMenu";
+  activeView.value = aboutReturnView.value;
+}
+
+watch(activeView, async (view) => {
+  const defaultTarget =
+    view === "settings" ? "settingsTitle" : view === "about" ? "aboutTitle" : null;
+  const targetId = focusTargetAfterNavigation.value ?? defaultTarget;
+  focusTargetAfterNavigation.value = null;
+  if (targetId === null) return;
+  await nextTick();
+  document.getElementById(targetId)?.focus();
+});
 
 onMounted(() => {
   store.start();
@@ -79,7 +107,7 @@ onUnmounted(() => {
             <MoreHorizontal class="icon" aria-hidden="true" />
           </summary>
           <div class="app-navigation-panel" aria-label="Navegação da aplicação">
-            <button id="openSettings" type="button" @click="activeView = 'settings'">
+            <button id="openSettings" type="button" @click="openSettingsView">
               <Settings class="icon" aria-hidden="true" />
               Configurações
             </button>
@@ -148,10 +176,10 @@ onUnmounted(() => {
   <SettingsView
     v-else-if="activeView === 'settings'"
     :install-manager="installManager"
-    @back="activeView = 'main'"
+    @back="closeSettingsView"
     @open-about="openAbout('settings')"
   />
-  <AboutView v-else @back="activeView = aboutReturnView" />
+  <AboutView v-else @back="closeAboutView" />
 
   <PwaUpdateNotice :manager="pwaUpdateManager" />
 </template>

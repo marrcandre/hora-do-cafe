@@ -13,6 +13,7 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Identidade visual escolhida por Marco (xícara com relógio no corpo), ícones PWA/Apple/favicon e imagem OG local de 1200 × 630.
 - Service worker Workbox com precache do app shell, limpeza de caches antigos e atualização explícita após timer, cronômetro e alarme ficarem inativos; cabeçalhos CSP e de segurança em `vercel.json`.
 - Metadados Open Graph/Twitter estáticos básicos. URL canônica e URLs absolutas de imagem/compartilhamento aguardam confirmação do endereço público correto.
+- QA E2E da T7 em Chromium e Firefox, fluxos offline e atualização real do Service Worker, isolamento do CacheStorage entre testes, foco entre telas e contraste das telas auxiliares; roteiro manual também cobre desktop.
 - Estrutura inicial do projeto (Vue 3, Vite, TypeScript strict, Pinia, Lucide, Vitest, Playwright, ESLint, Prettier e workflow de CI).
 - Documentação viva inicial (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/implementation-plan.md`, `docs/progress.md`, `LICENSE`).
 - Camada de domínio puro (`src/domain/`) com calculadora, presets, timer, cronômetro, preferências, schema versionado e migração legada (`horaCafe`), com 100% de cobertura unitária.
@@ -26,3 +27,5 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Liderança de alarmes usa Web Locks quando disponível, eleição de melhor esforço via BroadcastChannel e lease de armazenamento como fallback; parada do alarme é propagada.
 - Wake Lock libera solicitações que resolvem após perderem a demanda; saída de alarme não reinicia após a store parar enquanto aguardava liderança.
 - Alternância rápida de tema permite retornar ao modo sistema.
+- Fechar o aviso de uma atualização pendente apenas o adia enquanto as contagens estão ativas; ele reaparece quando a aplicação fica segura para atualizar.
+- Contraste do rótulo das telas auxiliares no tema escuro e foco visível/gerenciado ao entrar e voltar de Configurações e Sobre.
