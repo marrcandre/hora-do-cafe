@@ -4,6 +4,8 @@
 
 Aplicação web mobile-first e local-first para cálculo de proporções de café e água, acompanhada de timer regressivo e cronômetro independentes.
 
+**Aplicação:** [hora-do-cafe-app.vercel.app](https://hora-do-cafe-app.vercel.app/)
+
 ## Recursos implementados
 
 - **Calculadora de preparo:** modos Café, Água e Proporção com presets do protótipo e valores personalizados.
@@ -14,7 +16,7 @@ Aplicação web mobile-first e local-first para cálculo de proporções de caf�
 - **Sobre:** autoria, licença MIT, privacidade, projetos relacionados confirmados, compartilhamento com fallback para cópia e apoio Pix com QR gerado localmente.
 - **Acessibilidade:** rótulos, ícones decorativos ocultos de leitores de tela, foco visível, controles com alvos de pelo menos 44 px e suporte a teclado.
 - **PWA:** instalação quando suportada, app shell e recursos locais preparados para uso offline após a primeira carga; atualizações aguardam ação explícita e não podem ser aplicadas enquanto uma contagem estiver ativa.
-- **Identidade:** ícones e imagem de compartilhamento da xícara com relógio escolhida em T6; os metadados que exigem URL HTTPS absoluta permanecem pendentes da confirmação do endereço público.
+- **Identidade:** ícones e imagem de compartilhamento da xícara com relógio escolhida em T6; canonical e metadados Open Graph/Twitter usam o endereço HTTPS confirmado.
 
 O app não garante alarme sonoro quando a página está fechada ou suspensa pelo navegador/sistema. Veja [arquitetura e limitações](docs/architecture.md#5-limitações-conhecidas-da-plataforma-web) e o [registro de progresso](docs/progress.md).
 
@@ -46,8 +48,11 @@ npm run dev
 - `npm run test:run` — suíte unitária Vitest
 - `npm run test:coverage` — suíte unitária com cobertura
 - `npm run test:e2e` — build + suíte E2E Playwright
-- `npm run test:e2e:cross-browser` — suíte E2E completa em Chromium e Firefox (instale os browsers com `npx playwright install chromium firefox`)
+- `npm run test:e2e:cross-browser` — build + suíte E2E em Chromium, Firefox e WebKit (instale os browsers com `npx playwright install chromium firefox webkit`)
+- `npm run test:e2e:ci` — suíte cross-browser contra o build atual, sem repetir o build (usado pela CI após `npm run check`)
 - `npm run check` — executa todas as verificações obrigatórias
+
+O workflow `.github/workflows/ci.yml` usa Node 24 pelo `.nvmrc`, instala dependências com `npm ci`, executa todas as verificações e roda os E2E nos três navegadores com permissões mínimas de leitura ao repositório.
 
 ## Documentação
 
@@ -61,7 +66,7 @@ npm run dev
 - [Evidências de QA da T7](docs/qa/t7/README.md)
 - [Relatório de prontidão e homologação da T8](docs/qa/t8/README.md)
 - [Checklist de publicação da v0.1.0](docs/release-checklist-v0.1.0.md)
-- [Proposta de release notes da v0.1.0](docs/release-notes-v0.1.0-proposal.md)
+- [Release notes da v0.1.0](docs/release-notes-v0.1.0.md)
 - [Guia manual Android/iOS/desktop](docs/manual-qa-mobile.md)
 - [Protótipo aprovado](docs/reference/hora-do-cafe-v9.html)
 
