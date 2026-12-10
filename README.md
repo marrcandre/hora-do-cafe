@@ -4,12 +4,15 @@
 
 Aplicação web progressiva (PWA) mobile-first, offline-first e local-first para cálculo de proporções de café e água, acompanhada de timer regressivo e cronômetro independentes.
 
-## Recursos previstos na v0.1.0
+## Recursos implementados até T4
 
 - **Calculadora de preparo:** modos Café, Água e Proporção com presets do protótipo e valores personalizados.
 - **Timer e cronômetro independentes:** cálculo baseado em timestamps, preservação ao alternar abas, recuperação após recarregamento e alarme contínuo com respeito às preferências de som/vibração e Wake Lock.
 - **Persistência local:** armazenamento versionado em `localStorage`, validação defensiva e migração da chave legada `horaCafe`.
-- **Experiência offline e temas:** combinação visual C+B com temas claro, escuro e sistema.
+- **Interface principal:** combinação C+B compacta, mobile-first, com temas claro, escuro e sistema; o tema sistema acompanha a preferência atual do dispositivo.
+- **Acessibilidade:** rótulos, ícones decorativos ocultos de leitores de tela, foco visível, controles com alvos de pelo menos 44 px e suporte a teclado.
+
+O app não garante alarme sonoro quando a página está fechada ou suspensa pelo navegador/sistema. Veja [arquitetura e limitações](docs/architecture.md#4-limitações-conhecidas-da-plataforma-web) e o [registro de progresso](docs/progress.md).
 
 ## Stack
 
@@ -46,6 +49,7 @@ npm run dev
 - [Arquitetura](docs/architecture.md)
 - [Plano de implementação](docs/implementation-plan.md)
 - [Registro de progresso](docs/progress.md)
+- [Evidências visuais e E2E da T4](docs/qa/t4/README.md)
 - [Protótipo aprovado](docs/reference/hora-do-cafe-v9.html)
 
 ## Licença

@@ -100,3 +100,14 @@ O **Hora do Café** (“Seu café, na medida certa.”) é uma aplicação web P
 
 - **Em desenvolvimento:** commits atômicos por tarefa na branch `feat/v0.1.0-mvp`, revertíveis via `git revert` sem reescrever histórico.
 - **Em produção:** reversão instantânea para o deployment anterior na Vercel e correção via patch semântico (`v0.1.1`); Service Worker versionado com limpeza segura de caches antigos.
+
+## 6. Continuidade aprovada — 2026-12-10
+
+O plano original e as decisões aprovadas permanecem como referência. Após a auditoria do trabalho anterior, Marco autorizou continuidade autônoma na branch `feat/v0.1.0-mvp`, preservando alterações pendentes e sem publicação. A etapa atual termina na T4 e aguarda homologação visual antes da T5.
+
+- **Stores:** manter uma única `appStore`; a revisão confirmou domínio puro independente, serviços injetáveis e responsabilidades separadas em funções/seções. Não foi identificado problema técnico que justifique dividir a store.
+- **Tempo:** manter timestamps de relógio de parede persistíveis (`Date.now()`). Saltos negativos preservam o restante do timer e evitam regressão do cronômetro; saltos positivos são contados como tempo, sem presumir que sejam alteração manual. `performance.now()` não é canônico porque não pode ser recuperado após recarga e seu avanço durante suspensão varia entre navegadores/plataformas. Limites documentados em `docs/architecture.md`.
+- **Múltiplas abas:** preferir Web Locks; na ausência dele, usar eleição temporária via BroadcastChannel; se também indisponível, usar lease localStorage de melhor esforço; se nenhum mecanismo existir, manter o app utilizável sem afirmar exclusão. Snapshot em BroadcastChannel dá sincronização em memória quando o armazenamento falha. Parada do alarme é propagada; reivindicação expira após 4 segundos.
+- **Wake Lock e áudio:** invalidar solicitações obsoletas e liberar sentinelas tardias; invalidar também continuidades de saída de alarme quando a store parar ou o alarme for encerrado.
+- **T4:** concluir UI C+B com o protótipo v9 como referência, seis viewports, temas claro/escuro/sistema, campos personalizados, contagens independentes, acessibilidade básica, E2E e screenshots. Configurações e Sobre permanecem para T5; não manter controles sem ação.
+- **Validação:** cobertura de domínio 100% em todas as dimensões; testes críticos de serviços/stores sem impor cobertura artificial aos adaptadores. Auditar dependências de produção, preservar e registrar advisories somente de desenvolvimento se não houver necessidade técnica para atualização.

@@ -25,10 +25,22 @@ A aplicação segue separação estrita entre regras puras, infraestrutura, esta
 
 ## 3. Tempo, Suspensão e Múltiplas Abas
 
-- Timer e cronômetro operam por timestamps (`startedAtMs`, `deadlineMs`, `accumulatedMs`) e estados explícitos; intervalos de UI apenas recalculam a exibição.
-- Proteções explícitas contra saltos negativos ou positivos do relógio do sistema e bloqueio de alteração de duração em execução sem ação explícita de reinício.
-- Coordenação entre abas da mesma origem evita alarmes sonoros duplicados mantendo a visibilidade e a ação de parada disponíveis em qualquer aba aberta.
+- Timer e cronômetro operam por timestamps (`startedAtMs`, `deadlineMs`, `accumulatedMs`) e estados explícitos; intervalos de UI apenas recalculam a exibição. O tempo é reconciliado ao iniciar, pausar, voltar à aba e recuperar a sessão.
+- `Date.now()` (relógio de parede) é a referência canônica durante a execução e na recuperação. O timer mantém o tempo restante observado antes de um salto para trás; um salto para frente é contado como tempo transcorrido. O cronômetro nunca diminui: após um salto para trás, consolida o tempo até a última observação e recomeça a contagem a partir do novo horário.
+- Não usamos `performance.now()` como fonte canônica. Embora seja monotônico durante a execução normal, não pode ser persistido para recarga e navegadores/plataformas não têm comportamento uniforme durante suspensão do dispositivo. O relógio de parede reconhece a suspensão quando o horário continua avançando, mas a Web não consegue distinguir com segurança um salto manual para frente de uma suspensão longa, nem uma mudança manual para trás ocorrida durante suspensão. Um salto positivo manual pode encerrar o timer antes do esperado; um salto negativo durante suspensão pode atrasar a conclusão. Veja [Performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now) e [Date.now()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now).
+- A alteração de duração do timer continua bloqueada enquanto ele executa, está pausado ou alarma, salvo ação explícita de parar/reiniciar.
+- `appStore` é a única store Pinia. A separação por seções e funções mantém calculadora, relógios, preferências e orquestração legíveis; regras temporais e cálculos permanecem em `src/domain/`, enquanto APIs e persistência permanecem em `src/services/`. A revisão da T2–T4 não encontrou acoplamento concreto que justificasse dividir a store.
+
+### Coordenação entre abas
+
+- Quando disponível, Web Locks API (`navigator.locks`, lock exclusivo e não bloqueante) fornece a eleição de liderança. O lock é mantido enquanto o alarme estiver sob responsabilidade da aba e liberado ao parar ou fechar a aba.
+- Sem Web Locks, `BroadcastChannel` troca reivindicações temporárias e escolhe deterministicamente uma líder entre as abas ativas. A reivindicação expira após 4 segundos e é renovada durante o alarme.
+- Sem BroadcastChannel, usa-se um lease de `localStorage` com TTL de 4 segundos e eventos `storage`. A sequência de leitura e escrita desse lease não é uma operação atômica; essa estratégia é melhor esforço e não oferece exclusão mútua formal.
+- Preferências e estado recuperável são sincronizados pelo `BroadcastChannel` e por eventos `storage`. Os snapshots do canal carregam uma revisão lógica e desempate por ID de aba para ignorar mensagens antigas e convergir edições simultâneas sem depender do relógio da máquina. Se o armazenamento estiver bloqueado, snapshots são enviados em memória pelo canal; continuam disponíveis somente nas abas abertas e não sobrevivem à recarga. A parada do alarme é propagada pelos mesmos canais.
+- Se Web Locks, BroadcastChannel e armazenamento estiverem indisponíveis, cada aba permanece utilizável, mas não há coordenação entre abas e alarmes duplicados são possíveis. Não se promete exclusão nesse modo degradado.
+- Fechar a aba líder libera o Web Lock/lease e permite que outra aba assuma. Se a aba desaparecer sem executar o encerramento, a reivindicação temporária expira.
 
 ## 4. Limitações Conhecidas da Plataforma Web
 
-- Navegadores móveis e sistemas operacionais (Android/iOS) podem suspender scripts, Web Audio e Wake Lock quando o aplicativo é fechado ou colocado em segundo plano por períodos prolongados. Ao retornar ou recarregar, a aplicação reconcilia o tempo real decorrido e exibe o estado atualizado, mas não promete disparo sonoro garantido com o app fechado/suspenso.
+- Navegadores móveis e sistemas operacionais (Android/iOS) podem suspender scripts, Web Audio e Wake Lock quando o aplicativo é fechado ou colocado em segundo plano por períodos prolongados. Ao retornar ou recarregar, a aplicação reconcilia o tempo reconhecido pelo relógio do sistema e exibe o estado atualizado, mas não promete disparo sonoro garantido com o app fechado/suspenso.
+- Wake Lock é solicitado apenas quando uma contagem ativa precisa manter a tela ligada e a página está visível. Solicitações assíncronas antigas são liberadas ao perder a demanda; falhas são toleradas e têm espera de 5 segundos antes de uma nova tentativa.
