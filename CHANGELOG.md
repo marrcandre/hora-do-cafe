@@ -36,3 +36,4 @@ Este arquivo segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Contraste do rótulo das telas auxiliares no tema escuro e foco visível/gerenciado ao entrar e voltar de Configurações e Sobre.
 - Versão da aplicação não pode mais ser sobrescrita por `VITE_APP_VERSION`, evitando divergência de `package.json`.
 - Timer começa mesmo quando o desbloqueio assíncrono do áudio fica pendente no navegador.
+- Cache de assets fingerprinted usa validade imutável de um ano; HTML, manifest e Service Worker continuam revalidando para permitir atualizações.

@@ -1,11 +1,11 @@
-# T9 — preparação da publicação v0.1.0
+# T9 — publicação da v0.1.0
 
-> Atualizado em 11 de dezembro de 2026. O snapshot inicial abaixo registra a preparação; o estado corrente e os gates restantes estão na atualização mais recente em [`progress.md`](../../progress.md). A publicação continua em andamento até CI de `main`, deployment final, smoke tests, tag e GitHub Release.
+> Atualizado em 11 de dezembro de 2026. **T9 concluída:** a aplicação v0.1.0 está publicada. As seções de preparação abaixo preservam os checkpoints e pendências como existiam antes da integração; o resultado final está registrado ao fim deste documento e em [`progress.md`](../../progress.md).
 
 - **Data:** 10 de dezembro de 2026
 - **Branch de trabalho:** `feat/v0.1.0-mvp`
 - **Versão:** `0.1.0` (fonte runtime única em `package.json`)
-- **Estado:** publicação autorizada e em andamento; veja os gates restantes ao fim deste relatório.
+- **Estado:** publicada; tag anotada, GitHub Release, CI de `main` e deployment final concluídos.
 - **Autorização:** homologação manual T8 e execução integral T9 aprovadas pelo proprietário em 10/12/2026.
 
 ## Endereços e recursos externos
@@ -53,7 +53,7 @@ Três agentes revisaram em passagem separada o diff T9 em relação a `d379c6a`:
 
 Não restou achado crítico ou relevante aberto nesta revisão. A revisão foi feita antes dos commits de preparação e não substitui os gates da CI e os smoke tests do deployment final.
 
-## Gates registrados no início da publicação
+## Gates registrados no início da publicação (histórico)
 
 - Fazer commits locais coerentes após revisar o diff final.
 - Confirmar novamente o repositório e adicionar `origin` sem credenciais embutidas.
@@ -73,10 +73,23 @@ Não restou achado crítico ou relevante aberto nesta revisão. A revisão foi f
 - `.env.local` gerado pela CLI foi removido sem ler/exibir seu conteúdo; `.gitignore` exclui `.vercel` e `.env*`. Quatro bypass secrets criados automaticamente numa tentativa anterior de acessar o preview protegido foram revogados; a autenticação do preview segue ligada.
 - Após o pin, a execução fresca com Node `v24.24.0`/npm `11.21.3` passou `npm ci`, `npm ls --depth=0`, `npm run check` (91 testes e build PWA) e `npm audit --omit=dev` (zero vulnerabilidades de produção). Cobertura: domínio 100% em linhas, funções, branches e statements; serviços 90,57% / 85,04% / 92,85% / 91,63%; store 86,88% / 74,86% / 97,56% / 90,07%.
 
-## Gates correntes
+## Gates no checkpoint anterior ao merge (histórico; concluídos na publicação abaixo)
 
 - Revisar e commitar o pin Node 24, `.gitignore` e registros atualizados; confirmar `git diff --check` e ausência de credenciais/artefatos.
 - Aguardar CI verde para a nova ponta de `feat/v0.1.0-mvp`; integrar localmente em `main` com merge `--no-ff`, sem rebase/squash, e enviar `main`.
 - Definir `main` como branch padrão no GitHub e branch de produção na Vercel; não duplicar deployments se a Vercel iniciar automaticamente a produção.
 - Confirmar CI verde de `main`, Node 24 no log de build e deployment `READY`; executar smoke tests públicos para aplicação, metadados, assets, PWA, headers, cache e offline.
 - Criar/push da tag anotada `v0.1.0` e GitHub Release usando [`release-notes-v0.1.0.md`](../../release-notes-v0.1.0.md). Registrar URL, commit e resultados finais. QA físico detalhado Android/iOS permanece limitação manual documentada.
+
+## Resultado final da publicação — 11/12/2026
+
+- **Código e GitHub:** branch `feat/v0.1.0-mvp` em `de3ffdc` integrada a `main` com merge `--no-ff`. Commit de release `eaa9ac8fdb219ccd8f7242367f2f2bfd553cde45`. A tag anotada `v0.1.0` aponta para esse commit. Repositório público [`marrcandre/hora-do-cafe`](https://github.com/marrcandre/hora-do-cafe), branch padrão `main`. Release publicada em [`github.com/marrcandre/hora-do-cafe/releases/tag/v0.1.0`](https://github.com/marrcandre/hora-do-cafe/releases/tag/v0.1.0).
+- **CI:** [run 48775471032](https://github.com/marrcandre/hora-do-cafe/actions/runs/48775471032) terminou `success` em `main`/`eaa9ac8`; run `48775046398` terminou `success` em `feat/v0.1.0-mvp`/`de3ffdc`. Os 36 testes E2E passaram na matriz Chromium, Firefox e WebKit (12 por navegador). Playwright WebKit não equivale à validação do Safari/iOS real.
+- **Vercel:** endereço público [`hora-do-cafe-app.vercel.app`](https://hora-do-cafe-app.vercel.app/) e projeto `hora-do-cafe-app`. Deployment final `dpl_5ZUuKHaig8c8ogtQiyzL3KGof61F`, `READY`, produzido de `main`/`eaa9ac8`. Node `24.x`, `npm ci`, `npm run build`, diretório `dist`.
+- **Build e segurança HTTP:** a resposta pública `/` foi HTTP 200, com CSP restritiva, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy e Permissions-Policy. O HTML inicial contém canonical e OG/Twitter estáticos. Manifest, Service Worker, favicon, Apple Touch Icon, ícones 192/512/maskable e imagem OG responderam 200. HTML, manifest e SW revalidam; assets fingerprinted recebem `public, max-age=31536000, immutable` após correção validada em produção.
+- **Compartilhamento:** o PreviewBox leu o HTML público e renderizou o cartão com nome/título, descrição e `/og-image.png`; confirmou tamanho de 1200 × 630 px. A página informa que a ferramenta faz uma simulação independente; ela não atualiza caches nativos de Facebook, X, WhatsApp ou outros serviços.
+- **Smoke de produção:** Playwright confirmou HTTP/renderização, calculadora (30 g × 16,5 = 495 ml), proporção, tema persistido, timer e cronômetro ativos simultaneamente, tela Sobre/versão `0.1.0`/link público/QR Pix, manifest, SW e recarga offline após controle pelo SW. Não houve erros de JavaScript na página. O teste do cronômetro aguarda a atualização visível em vez de usar uma asserção fixa de um segundo.
+- **Validação do código:** em Node `v24.24.0` e npm `11.21.3`, `npm ci`, `npm ls --depth=0`, `npm run check`, auditoria de produção e `git diff --check` passaram. São 91 testes unitários/19 arquivos e 36 E2E. Cobertura: domínio 100% em statements, branches, functions e lines; services 90,57% / 85,04% / 92,85% / 91,63%; stores 86,88% / 74,86% / 97,56% / 90,07% (nessa ordem). `npm audit --omit=dev` encontrou zero vulnerabilidades; a auditoria completa registra 5 advisories moderados em 7 pacotes de desenvolvimento. Correções sugeridas exigem mudanças breaking; não foi identificada correção compatível de baixo risco e `npm audit fix --force` não foi executado.
+- **Acompanhamentos manuais:** permanecem sem evidência detalhada testes pós-publicação em aparelhos físicos Android/iOS, incluindo instalação, áudio, suspensão/retomada, Wake Lock, VoiceOver/teclado virtual e atualização PWA. O proprietário informou homologação T8, mas não especificou aparelhos ou fluxos. A checklist mantém esses itens visíveis; isso não é apresentado como validação automatizada nem como equivalência de Safari.
+- **Limitações funcionais documentadas:** nenhuma garantia de alarme com página suspensa/encerrada; metadados OG podem continuar em cache próprio das redes; variações de sistema e navegador requerem validação física para comprovação. Preview local disponível em `http://127.0.0.1:4173/`.
+- **Histórico de integração e correção:** após a primeira integração e o primeiro teste real do host, foi constatado que os assets com hash também revalidavam. `vercel.json` foi ajustado para cache imutável somente em `/assets/(.*)`; HTML/SW/manifest mantêm revalidação. A CI de feature `48775046398` e a CI de `main` `48775471032` passaram após a correção. O commit de release/tag `eaa9ac8` contém a correção. Este relatório e o checklist são documentação posterior à tag; um commit docs-only em `main` será verificado quanto a CI e deployment separadamente.

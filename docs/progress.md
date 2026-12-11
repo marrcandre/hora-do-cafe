@@ -13,11 +13,22 @@
 | T6 — Identidade, PWA, offline e SEO/OG | Concluída                    | Opção C escolhida; canonical e URLs absolutas consolidadas após a atribuição Vercel na T9                        |
 | T7 — E2E, auditoria e QA               | Concluída                    | Chromium/Firefox/WebKit automatizados; homologação manual informada pelo proprietário, sem detalhes por aparelho |
 | T8 — Homologação final                 | Homologada pelo proprietário | Aprovação manual informada em 10/12/2026; aparelhos e resultados detalhados não especificados                    |
-| T9 — Release v0.1.0                    | Em andamento, autorizada     | Branch enviada e CI verde; merge em `main`, deployment final, smoke tests e tag/Release pendentes                |
+| T9 — Release v0.1.0                    | Concluída                    | Publicada em 2026-12-11; tag anotada `v0.1.0`, GitHub Release e deployment de produção `READY`                   |
 
 ---
 
 ## Diário de Execução
+
+### 2026-12-11 — T9: publicação da v0.1.0 concluída
+
+- **Git e release:** `feat/v0.1.0-mvp` (`de3ffdc`) foi integrada a `main` por merge `--no-ff`. O commit de release é `eaa9ac8fdb219ccd8f7242367f2f2bfd553cde45`; tag anotada `v0.1.0` aponta para esse commit e foi enviada ao GitHub. A [GitHub Release v0.1.0](https://github.com/marrcandre/hora-do-cafe/releases/tag/v0.1.0) foi publicada com as notas aprovadas. Repositório: [marrcandre/hora-do-cafe](https://github.com/marrcandre/hora-do-cafe); `main` é a branch padrão e de produção.
+- **CI:** run [48775471032](https://github.com/marrcandre/hora-do-cafe/actions/runs/48775471032) concluiu com sucesso em `main`/`eaa9ac8`. A execução final da branch de trabalho também passou (run `48775046398`). Cada matriz E2E executou 12 casos em Chromium, Firefox e WebKit (36 no total).
+- **Produção:** [https://hora-do-cafe-app.vercel.app](https://hora-do-cafe-app.vercel.app/) está `READY` no deployment `dpl_5ZUuKHaig8c8ogtQiyzL3KGof61F`, associado a `main`/`eaa9ac8`. Projeto Vercel `hora-do-cafe-app`, Node `24.x`, instalação `npm ci`, build `npm run build`, saída `dist`.
+- **Validação:** nova resposta HTTP 200 da página pública confirma CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, Referrer-Policy e Permissions-Policy. Recursos de PWA e imagem OG responderam 200; HTML, manifest e Service Worker revalidam, e assets com hash usam `max-age=31536000, immutable`. O PreviewBox buscou os metadados publicados e renderizou o cartão com título “Hora do Café — Seu café, na medida certa.”, descrição correta e imagem `/og-image.png` de 1200 × 630; a simulação não limpa nem confirma os caches particulares das redes sociais.
+- **Smoke de produção:** Playwright confirmou carregamento sem erro de JavaScript, cálculo e proporção, persistência de tema, timer e cronômetro simultâneos, Sobre/versão/link público/QR Pix, manifest, Service Worker e recarga offline após a primeira carga. O smoke foi repetido com espera pelo avanço visível do cronômetro para evitar uma asserção sensível ao timing.
+- **Qualidade e dependências:** `npm run check` aprovado em Node `v24.24.0`/npm `11.21.3`: 91 testes unitários, cobertura de domínio 100% em statements/branches/functions/lines; services 90,57% / 85,04% / 92,85% / 91,63%; stores 86,88% / 74,86% / 97,56% / 90,07%. `npm audit --omit=dev`: zero vulnerabilidades de produção. A auditoria completa mantém 5 advisories GHSA moderados em dependências de desenvolvimento (7 pacotes); as correções disponíveis exigem mudanças breaking, sem alternativa compatível de baixo risco identificada. `npm audit fix --force` não foi executado.
+- **Pendências e limites:** o proprietário homologou a T8, mas não informou aparelhos, versões de sistema/navegador ou resultados por dispositivo. Portanto, não se afirma validação física específica de Android/iOS nem equivalência entre Playwright WebKit e Safari. Uma simulação OG não garante o cartão armazenado por cada rede. Timers/alarme continuam sujeitos às limitações do navegador quando a página é suspensa ou encerrada. O preview local permanece em `http://127.0.0.1:4173/`.
+- **Documentação pós-release:** este registro, o relatório T9 e o checklist foram atualizados após o commit de release para preservar o histórico/tag. A documentação será enviada em commit posterior; por ser somente documentação, eventual deployment automático de `main` deverá ser verificado separadamente.
 
 ### 2026-12-10 — Homologação final da T8 e autorização da T9
 
