@@ -13,7 +13,7 @@
 | T6 — Identidade, PWA, offline e SEO/OG | Concluída                    | Opção C escolhida; canonical e URLs absolutas consolidadas após a atribuição Vercel na T9                        |
 | T7 — E2E, auditoria e QA               | Concluída                    | Chromium/Firefox/WebKit automatizados; homologação manual informada pelo proprietário, sem detalhes por aparelho |
 | T8 — Homologação final                 | Homologada pelo proprietário | Aprovação manual informada em 10/12/2026; aparelhos e resultados detalhados não especificados                    |
-| T9 — Release v0.1.0                    | Em andamento, autorizada     | URL e repositório público confirmados; commits, remote/push, CI, merge, deployment final e release pendentes     |
+| T9 — Release v0.1.0                    | Em andamento, autorizada     | Branch enviada e CI verde; merge em `main`, deployment final, smoke tests e tag/Release pendentes                |
 
 ---
 
@@ -30,6 +30,17 @@
 - A CLI oficial Vercel `68.9.0` confirmou a conta proprietária e criou o projeto `hora-do-cafe-app` (`prj_htckG6sBOGJJDLifWozyGaStoyyr`) no plano Hobby, configurado para Vite, Node `24.x`, `npm ci`, `npm run build` e `dist`. A definição de `main` como branch de produção aguarda a conexão GitHub, ausente no momento da criação.
 - O primeiro deployment CLI recebeu `READY` e a Vercel atribuiu `https://hora-do-cafe-app.vercel.app`, confirmando o endereço aprovado. A Vercel classificou automaticamente o primeiro deployment como `production`, mesmo sem `--prod`; ID `dpl_J2nQd8MmhYS5UP2MddiEKZEkN79b`. Essa primeira build usou o Node `26.x` padrão anterior à atualização das configurações. A configuração do projeto agora aponta para Node `24.x`; será gerado um novo deployment de `main` depois da integração e CI.
 - O endpoint público inicial respondeu HTTP 200 e entregou CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` e `Cache-Control: public, max-age=0, must-revalidate` para o HTML. Esse deployment inicial apenas confirma a associação do host e os headers; ainda não é a candidata final com metadados canônicos nem a release validada.
+
+### 2026-12-11 — Continuidade da T9 e baseline do deployment
+
+- O repositório público `marrcandre/hora-do-cafe` foi criado vazio, recebeu o remote `origin` sem credenciais e a branch `feat/v0.1.0-mvp` foi enviada. GitHub CLI autenticado como `marrcandre`; o remote aponta para o repositório esperado.
+- A CI do commit `82d2775` passou no workflow `CI` (run `48663279424`): `npm ci`, `npm run check`, instalação dos três browsers e E2E Chromium/Firefox/WebKit. Actions foi atualizado para `checkout@v5` e `setup-node@v5` para usar o runtime Node 24.
+- A integração GitHub–Vercel está ativa no projeto `hora-do-cafe-app`. No corte deste registro, `feat/v0.1.0-mvp` ainda aparece como branch de produção porque `main` não existe no remoto; após criar/enviar `main`, alterá-la para a branch de produção. O preview CLI `dpl_DgGWexu8uDdeocupLG45ewsBcF7M` está `READY`, usa configuração Node `24.x` e exige autenticação Vercel; não é público para homologação externa.
+- A conexão Git também gerou uma implantação automática de produção da branch `feat/v0.1.0-mvp`, commit `82d2775`, ID `dpl_5zuuej7yFJ4KrYGFziGkMnz3xnfp`, `READY`, atualmente aliada em `https://hora-do-cafe-app.vercel.app`. Ela já serve os metadados canônicos aprovados; o log confirma que usou Node `26.x`, pois antecede o pin explícito de `engines.node=24.x` e a integração final em `main`.
+- A build inicial `dpl_J2nQd8MmhYS5UP2MddiEKZEkN79b` recebeu classificação automática de produção antes da integração Git e do pin de Node. A documentação oficial confirma que `engines.node` em `package.json` prevalece sobre a seleção nas configurações: a faixa `^22.12.0 || >=24.0.0` aceitava Node 26. Para alinhar `package.json`, lockfile, `.nvmrc` e Vercel, ambos agora especificam `24.x`; confirmar Node efetivo na próxima build final.
+- Vercel CLI criou `.env.local` durante o vínculo; seu conteúdo não foi lido nem exibido e o arquivo foi removido. `.gitignore` agora exclui `.vercel` e `.env*`. Em uma tentativa de testar o preview protegido, a CLI criou quatro bypass secrets persistentes; todos foram revogados no painel, e a proteção Vercel Authentication continua ativa. Nenhum token foi publicado.
+- Validação fresca em Node `v24.24.0`/npm `11.21.3`: `npm ci`, `npm ls --depth=0`, `npm run check` e `npm audit --omit=dev` passaram; 91 unitários, domínio 100% nas quatro métricas, serviços/store com as métricas registradas na seção T9 e zero advisories de produção. E2E remoto de três browsers segue verde no run indicado.
+- O preview de build local permanece disponível em `http://127.0.0.1:4173/`. Etapas restantes: commit das alterações verificadas, novo CI no commit atualizado, merge `--no-ff` e push de `main`, branch de produção Vercel em `main`, CI verde em `main`, deployment final Node 24, smoke tests públicos/PWA, tag anotada e GitHub Release.
 
 ### 2026-12-10 — Pré-validação da T9 e correções
 

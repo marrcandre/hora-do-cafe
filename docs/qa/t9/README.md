@@ -1,5 +1,7 @@
 # T9 — preparação da publicação v0.1.0
 
+> Atualizado em 11 de dezembro de 2026. O snapshot inicial abaixo registra a preparação; o estado corrente e os gates restantes estão na atualização mais recente em [`progress.md`](../../progress.md). A publicação continua em andamento até CI de `main`, deployment final, smoke tests, tag e GitHub Release.
+
 - **Data:** 10 de dezembro de 2026
 - **Branch de trabalho:** `feat/v0.1.0-mvp`
 - **Versão:** `0.1.0` (fonte runtime única em `package.json`)
@@ -51,7 +53,7 @@ Três agentes revisaram em passagem separada o diff T9 em relação a `d379c6a`:
 
 Não restou achado crítico ou relevante aberto nesta revisão. A revisão foi feita antes dos commits de preparação e não substitui os gates da CI e os smoke tests do deployment final.
 
-## Gates restantes
+## Gates registrados no início da publicação
 
 - Fazer commits locais coerentes após revisar o diff final.
 - Confirmar novamente o repositório e adicionar `origin` sem credenciais embutidas.
@@ -61,3 +63,20 @@ Não restou achado crítico ou relevante aberto nesta revisão. A revisão foi f
 - Confirmar deployment final Node 24 no commit integrado e executar smoke tests de aplicação, links, headers, metadados e PWA/offline.
 - Registrar a publicação final em `docs/progress.md`, `CHANGELOG.md` e neste relatório; depois criar/push da tag anotada `v0.1.0` e GitHub Release.
 - QA físico Android/iOS pós-publicação continua separado: Playwright WebKit não substitui Safari/iOS, e a homologação reportada não contém identificação de aparelhos/fluxos.
+
+## Correção de runtime e validação atual
+
+- A documentação oficial da Vercel estabelece que `engines.node` em `package.json` pode substituir a versão do projeto. A faixa anterior `^22.12.0 || >=24.0.0` permitia Node 26; por isso `package.json` e `package-lock.json` foram fixados em `24.x`, coerentes com `.nvmrc` e CI. O deployment final ainda precisa comprovar a versão efetiva pelo log de build.
+- O repositório público foi criado, `origin` configurado e `feat/v0.1.0-mvp` enviado. A CI run `48663279424` passou no commit `82d2775`; Actions usa versões que executam em Node 24.
+- O projeto Vercel está ligado a `marrcandre/hora-do-cafe`; a branch de produção ainda era `feat/v0.1.0-mvp` enquanto `main` não estava no remoto. Um preview protegido está `READY` (`dpl_DgGWexu8uDdeocupLG45ewsBcF7M`). A configuração final de branch, novo deployment e smoke tests públicos são pendentes.
+- A integração Git implantou automaticamente o commit `82d2775` como Production (`dpl_5zuuej7yFJ4KrYGFziGkMnz3xnfp`, `READY`) e atribuiu o alias público `https://hora-do-cafe-app.vercel.app`. O HTML público já contém canonical e OG/Twitter finais. O log confirma Node `26.x`, pois o deployment antecede o pin de `engines.node` a `24.x` e a integração de `main`.
+- `.env.local` gerado pela CLI foi removido sem ler/exibir seu conteúdo; `.gitignore` exclui `.vercel` e `.env*`. Quatro bypass secrets criados automaticamente numa tentativa anterior de acessar o preview protegido foram revogados; a autenticação do preview segue ligada.
+- Após o pin, a execução fresca com Node `v24.24.0`/npm `11.21.3` passou `npm ci`, `npm ls --depth=0`, `npm run check` (91 testes e build PWA) e `npm audit --omit=dev` (zero vulnerabilidades de produção). Cobertura: domínio 100% em linhas, funções, branches e statements; serviços 90,57% / 85,04% / 92,85% / 91,63%; store 86,88% / 74,86% / 97,56% / 90,07%.
+
+## Gates correntes
+
+- Revisar e commitar o pin Node 24, `.gitignore` e registros atualizados; confirmar `git diff --check` e ausência de credenciais/artefatos.
+- Aguardar CI verde para a nova ponta de `feat/v0.1.0-mvp`; integrar localmente em `main` com merge `--no-ff`, sem rebase/squash, e enviar `main`.
+- Definir `main` como branch padrão no GitHub e branch de produção na Vercel; não duplicar deployments se a Vercel iniciar automaticamente a produção.
+- Confirmar CI verde de `main`, Node 24 no log de build e deployment `READY`; executar smoke tests públicos para aplicação, metadados, assets, PWA, headers, cache e offline.
+- Criar/push da tag anotada `v0.1.0` e GitHub Release usando [`release-notes-v0.1.0.md`](../../release-notes-v0.1.0.md). Registrar URL, commit e resultados finais. QA físico detalhado Android/iOS permanece limitação manual documentada.

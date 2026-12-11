@@ -1,6 +1,6 @@
 # Checklist de publicação — Hora do Café v0.1.0
 
-**Estado:** T8 homologada e T9 autorizada em 10/12/2026. Publicação em andamento. A Vercel aceitou `https://hora-do-cafe-app.vercel.app` e criou um primeiro deployment automaticamente como Production; a release final ainda depende de CI, integração de `main`, redeploy de Node 24 e smoke tests.
+**Estado:** T8 homologada e T9 autorizada em 10/12/2026. Publicação em andamento em 11/12/2026. O alias `https://hora-do-cafe-app.vercel.app` está atribuído; o primeiro deployment automático de produção é intermediário. A release final depende da CI de `main`, build Node 24 e smoke tests.
 
 ## 1. Aprovações e identidade
 
@@ -15,17 +15,17 @@
 - [x] Confirmar, antes da criação, que `marrcandre/hora-do-cafe` não existia; criar repositório público vazio sem README, licença ou arquivos automáticos.
 - [x] Confirmar autenticação e escopos `repo`/`workflow` do GitHub CLI sem imprimir tokens.
 - [x] Configurar descrição, homepage e tópicos relevantes do repositório.
-- [ ] Adicionar o remote aprovado, revisar `git remote -v` e confirmar que a URL não contém credenciais.
-- [ ] Confirmar que a branch de release é `feat/v0.1.0-mvp`, que todos os commits e arquivos desejados estão presentes e que nenhum arquivo temporário/segredo foi incluído.
-- [ ] Enviar a branch `feat/v0.1.0-mvp` após a autorização recebida para T9 e confirmar o resultado do push.
+- [x] Adicionar o remote aprovado, revisar `git remote -v` e confirmar que a URL não contém credenciais.
+- [x] Confirmar que a branch de release é `feat/v0.1.0-mvp`, que os commits e arquivos preparados estão presentes e que `.env.local` foi removido; `.gitignore` exclui `.vercel` e `.env*`.
+- [x] Enviar a branch `feat/v0.1.0-mvp`; push confirmou o resultado.
 - [ ] Integrar localmente em `main` por merge commit `--no-ff`, preservando o histórico e sem squash/rebase.
 - [ ] Aguardar CI verde em `main`; registrar URL e execução da CI.
 
 ## 3. Revisão e verificações locais
 
 - [x] Revisar o diff e a lista de commits planejados; confirmar preservação do protótipo v9, T4, identidade C, evidências e decisões arquiteturais.
-- [x] Preparar `CHANGELOG.md` com `[0.1.0] - 2026-12-10`, data desta publicação; a versão `0.1.0` de `package.json`/lockfile permanece sincronizada e é a fonte única de runtime.
-- [x] Executar Node 24 pelo `.nvmrc`, `npm ci`, `npm ls --depth=0`, `npm run check`, `npm run test:e2e:ci`, `git diff --check` e auditorias de dependência.
+- [x] Preparar `CHANGELOG.md` com `[0.1.0] - 2026-12-11` como data prevista nesta publicação; a versão `0.1.0` de `package.json`/lockfile permanece sincronizada e é a fonte única de runtime.
+- [x] Executar localmente Node 24 pelo `.nvmrc`, `npm ci`, `npm ls --depth=0`, `npm run check`, `git diff --check` e auditoria de dependências. Executar `npm run test:e2e:ci` na CI remota.
 - [x] Executar Playwright WebKit no container oficial `mcr.microsoft.com/playwright:v1.65.2-noble`; pacote Playwright e browsers alinham na versão `1.65.2`.
 - [x] Confirmar 100% de cobertura do domínio nas quatro dimensões; registrar cobertura real de serviços e store.
 - [x] Confirmar zero vulnerabilidades em produção; documentar os avisos moderados de desenvolvimento e as correções breaking sugeridas sem executar `npm audit fix --force`.
@@ -35,14 +35,14 @@ O workflow atualizado executa `npm ci`, `npm run check` e Playwright em Chromium
 
 ## 4. Vercel e endereço
 
-- [x] Confirmar conta/team Vercel autorizado e acesso ao projeto; a conexão ao GitHub ainda depende de configurar o app de integração.
+- [x] Confirmar conta/team Vercel autorizado e acesso ao projeto; a conexão GitHub está ativa.
 - [x] Criar o projeto Vercel `hora-do-cafe-app` na conta proprietária; framework Vite, Node `24.x`, install `npm ci`, build `npm run build`, saída `dist`.
 - [x] Atribuir o alias HTTPS aprovado ao primeiro deployment, que recebeu `READY`; não adotar outro endereço.
-- [ ] Conectar o repositório GitHub e configurar `main` como branch de produção. A primeira tentativa de definir a branch antes da conexão foi recusada pela Vercel (`git_not_connected`).
+- [ ] Configurar `main` como branch de produção após enviar a branch. Atualmente a Vercel ainda indica `feat/v0.1.0-mvp`; a primeira tentativa antes da conexão Git foi recusada (`git_not_connected`).
 - [x] Revisar `vercel.json`, CSP, cabeçalhos anti-framing/sniffing, Referrer-Policy, Permissions-Policy e política de cache; verificar os headers do primeiro deployment.
 - [x] Configurar canonical, `og:url`, `og:image` absoluta e `twitter:image` após confirmação do endereço, mantendo `twitter:card=summary_large_image`.
 - [x] A autorização de produção foi expressa; a Vercel promoveu o primeiro deployment automaticamente. Esse deployment é intermediário e não substitui o deployment final de `main`/Node 24.
-- [ ] Validar e registrar o deployment final de `main`, Node 24, CI verde, URL e identificador do deployment.
+- [ ] Validar e registrar o deployment final de `main`, Node 24, CI verde, URL e identificador do deployment. A implantação de produção atual `dpl_5zuuej7yFJ4KrYGFziGkMnz3xnfp` veio da branch feature antes do pin `24.x`; o preview `dpl_DgGWexu8uDdeocupLG45ewsBcF7M` também está `READY` e protegido.
 - [ ] Validar em produção `/`, `/manifest.webmanifest`, `/sw.js`, favicon, ícones, Apple Touch Icon, imagem OG e assets. Conferir status, Content-Type e cache efetivo de HTML, assets versionados, manifest e Service Worker.
 - [ ] Conferir em resposta HTTP os cabeçalhos CSP e de segurança e testar que scripts/estilos/QR PWA não sejam bloqueados.
 - [ ] Usar depuradores de Open Graph/Twitter após o deploy para confirmar título, descrição, `og:url`, imagem absoluta 1200×630, dimensões, alt e preview real.
